@@ -1,0 +1,24 @@
+@model OgrenciKayitParolaModeli
+@{
+    ViewData["Title"] = "Şifre belirle";
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="sifre-baslik">
+    <partial name="_KayitLogosu" />
+    <h1 id="sifre-baslik" class="giris-baslik">Şifre belirle</h1>
+    <form asp-action="Dogrula" method="post" class="giris-formu">
+        <input asp-for="Kod" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="giris-hata-ozeti" role="alert"></div>
+        <div class="giris-alan">
+            <label asp-for="Sifre"></label>
+            <input asp-for="Sifre" autocomplete="new-password" minlength="10" maxlength="128" required />
+        </div>
+        <div class="giris-alan">
+            <label asp-for="SifreTekrari"></label>
+            <input asp-for="SifreTekrari" autocomplete="new-password" minlength="10" maxlength="128" required />
+        </div>
+        <button type="submit" class="giris-dugme">Hesap oluştur</button>
+    </form>
+    <a asp-controller="Hesap" asp-action="Giris" class="giris-baglanti">Giriş ekranına dön</a>
+</section>

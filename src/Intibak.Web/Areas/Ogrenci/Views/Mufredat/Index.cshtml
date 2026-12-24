@@ -1,0 +1,156 @@
+@model MufredatViewModel?
+@{
+    ViewData["Title"] = "Müfredat";
+    static string S(decimal d) => d.ToString("0.##");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/mufredat.css" asp-append-version="true" />
+}
+
+<section class="kap mfr" aria-labelledby="sayfa-baslik">
+    <header class="mfr-ust">
+        <div class="mfr-baslik">
+            <h1 id="sayfa-baslik">Müfredat</h1>
+            @if (Model is not null)
+            {
+                <p class="mfr-program">@Model.Ad</p>
+            }
+        </div>
+        @if (Model is not null)
+        {
+            <dl class="mfr-ozet">
+                <div><dt>Yarıyıl</dt><dd class="sayisal">@Model.Yariyillar.Count</dd></div>
+                <div><dt>Ders</dt><dd class="sayisal">@Model.DersSayisi</dd></div>
+                <div><dt>Yerel kredi</dt><dd class="sayisal">@S(Model.ToplamKredi)</dd></div>
+                <div><dt>AKTS</dt><dd class="sayisal">@S(Model.ToplamAkts)</dd></div>
+            </dl>
+        }
+    </header>
+
+    @if (Model is null)
+    {
+        <p class="mfr-not mfr-bos">Bölümün müfredatı henüz sisteme yüklenmedi.</p>
+    }
+    else
+    {
+        <div class="mfr-notlar">
+            @if (!Model.Gecerli)
+            {
+                <p class="mfr-uyari" role="note">Bu müfredat bölüm tarafından henüz geçerli olarak işaretlenmedi; bilgi amaçlıdır.</p>
+            }
+            @if (Model.IcerigiOlmayanDersSayisi > 0)
+            {
+                <p class="mfr-not">@Model.IcerigiOlmayanDersSayisi dersin içeriği henüz eklenmedi. İçeriği olan derslerde “İçerik” bağlantısı görünür.</p>
+            }
+            <p class="mfr-not">Yerel kredi ile AKTS ayrı değerlerdir. Seçmeli derslerde yarıyıl toplamına havuzdan alınacak ders sayısı kadar yuva girer.</p>
+        </div>
+
+        <div class="mfr-duzen">
+            <nav class="mfr-gezinti" aria-label="Yarıyıllar">
+                <ol>
+                    @foreach (var y in Model.Yariyillar)
+                    {
+                        <li>
+                            <a href="#yariyil-@y.Yariyil">
+                                <span>@y.Yariyil. yarıyıl</span>
+                                <span class="sayisal">@S(y.Akts) AKTS</span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+            </nav>
+
+            <div class="mfr-yariyillar">
+                @foreach (var y in Model.Yariyillar)
+                {
+                    <section class="mfr-yariyil" id="yariyil-@y.Yariyil" aria-labelledby="yariyil-@(y.Yariyil)-baslik">
+                        <header class="mfr-yariyil-ust">
+                            <h2 id="yariyil-@(y.Yariyil)-baslik">@y.Yariyil. yarıyıl</h2>
+                            <p class="sayisal">@S(y.Kredi) kredi · @S(y.Akts) AKTS</p>
+                        </header>
+
+                        <table class="mfr-tablo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Kod</th>
+                                    <th scope="col">Ders</th>
+                                    <th scope="col">Tür</th>
+                                    <th scope="col" class="mfr-sayi"><abbr title="Teorik saat">T</abbr></th>
+                                    <th scope="col" class="mfr-sayi"><abbr title="Uygulama saat">U</abbr></th>
+                                    <th scope="col" class="mfr-sayi">Kredi</th>
+                                    <th scope="col" class="mfr-sayi">AKTS</th>
+                                    <th scope="col">İçerik</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in y.Dersler)
+                                {
+                                    <partial name="_DersSatiri" model="d" />
+                                }
+                                @foreach (var yuva in y.Yuvalar)
+                                {
+                                    <tr class="mfr-yuva">
+                                        <td data-etiket="Kod">—</td>
+                                        <td data-etiket="Ders">
+                                            <a class="metin-baglanti" href="#havuz-@yuva.HavuzKodu">@yuva.HavuzAdi</a>
+                                            <span class="mfr-ikincil">havuzdan @yuva.SecimSayisi ders seçilir</span>
+                                        </td>
+                                        <td data-etiket="Tür"><span class="mfr-tur mfr-tur-secmeli">@yuva.HavuzTuru seçmeli</span></td>
+                                        <td class="mfr-sayi" data-etiket="T"></td>
+                                        <td class="mfr-sayi" data-etiket="U"></td>
+                                        <td class="mfr-sayi sayisal" data-etiket="Kredi">@S(yuva.ToplamKredi)@if (yuva.SecimSayisi > 1 && yuva.YuvaKredisi is { } k) {<span class="mfr-ikincil"> @yuva.SecimSayisi × @S(k)</span>}</td>
+                                        <td class="mfr-sayi sayisal" data-etiket="AKTS">@S(yuva.ToplamAkts)@if (yuva.SecimSayisi > 1 && yuva.YuvaAkts is { } a) {<span class="mfr-ikincil"> @yuva.SecimSayisi × @S(a)</span>}</td>
+                                        <td data-etiket="İçerik"></td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th scope="row" colspan="5">Yarıyıl toplamı</th>
+                                    <td class="mfr-sayi sayisal" data-etiket="Kredi">@S(y.Kredi)</td>
+                                    <td class="mfr-sayi sayisal" data-etiket="AKTS">@S(y.Akts)</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        @foreach (var h in y.Havuzlar)
+                        {
+                            <details class="mfr-havuz" id="havuz-@h.Kod">
+                                <summary>
+                                    <span class="mfr-havuz-ad">@h.Ad</span>
+                                    <span class="mfr-ikincil">@h.Tur · @h.Dersler.Count ders · @h.SecimSayisi ders seçilir</span>
+                                </summary>
+                                <table class="mfr-tablo">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Kod</th>
+                                            <th scope="col">Ders</th>
+                                            <th scope="col">Tür</th>
+                                            <th scope="col" class="mfr-sayi"><abbr title="Teorik saat">T</abbr></th>
+                                            <th scope="col" class="mfr-sayi"><abbr title="Uygulama saat">U</abbr></th>
+                                            <th scope="col" class="mfr-sayi">Kredi</th>
+                                            <th scope="col" class="mfr-sayi">AKTS</th>
+                                            <th scope="col">İçerik</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var d in h.Dersler)
+                                        {
+                                            <partial name="_DersSatiri" model="d" />
+                                        }
+                                    </tbody>
+                                </table>
+                            </details>
+                        }
+                    </section>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/mufredat.js" asp-append-version="true"></script>
+}

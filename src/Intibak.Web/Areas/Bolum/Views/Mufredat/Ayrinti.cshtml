@@ -1,0 +1,194 @@
+@using Intibak.Web.Services
+@model MufredatYonetimDetayiViewModel
+@{
+    ViewData["Title"] = Model.Ad;
+    static string S(decimal d) => MufredatYonetimiBicimi.Sayi(d);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/mufredat-yonetimi.css" asp-append-version="true" />
+}
+
+<section class="kap pnl mfy" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-action="Index">← Müfredatlar</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">@Model.Ad</h1>
+            <p class="pnl-alt-baslik"><span class="pnl-durum @(Model.Gecerli ? "mfy-gecerli" : "")">@Model.GecerlilikAdi</span></p>
+        </div>
+    </div>
+
+    @if (TempData["Hata"] is string islemHatasi) { <p role="alert" class="pnl-islem-hata">@islemHatasi</p> }
+    @if (TempData["Bildirim"] is string islemBildirimi) { <p role="status" class="pnl-islem-basarili">@islemBildirimi</p> }
+
+    <dl class="pnl-sayilar">
+        <div><dt>Program AKTS</dt><dd>@Model.ProgramAktsMetni</dd></div>
+        <div><dt>Ders</dt><dd>@Model.DersSayisi</dd></div>
+        <div><dt>Yarıyıl</dt><dd>@Model.Plan.Yariyillar.Count</dd></div>
+        <div><dt>Seçmeli havuz</dt><dd>@Model.Havuzlar.Count</dd></div>
+        <div><dt>Oluşturulma</dt><dd>@Model.OlusturulmaTarihi</dd></div>
+    </dl>
+
+    @if (!Model.Gecerli)
+    {
+        <p class="pnl-not mfy-uyari" role="note">Bu müfredat geçerli olarak işaretli değil; öğrenci başvuruları ve %50 sınırı geçerli müfredata göre çalışır.</p>
+    }
+    else if (Model.ProgramAkts is null)
+    {
+        <p class="pnl-not mfy-uyari" role="note">Program AKTS girilmemiş; %50 muafiyet sınırı hesaplanamaz ve komisyon kararı tamamlanamaz.</p>
+    }
+    @if (Model.Plan.IcerigiOlmayanDersSayisi > 0)
+    {
+        <p class="pnl-not">@Model.Plan.IcerigiOlmayanDersSayisi dersin içeriği henüz eklenmemiş veya kaynakta yok.</p>
+    }
+
+    @if (!Model.Gecerli && Model.Etkinlestirme is { } etk)
+    {
+        var engelli = etk.Engeller.Count > 0;
+        <section class="mfy-etkinlestir" aria-labelledby="etkinlestir-baslik">
+            <h2 id="etkinlestir-baslik" class="pnl-etiket">Müfredatı etkinleştir</h2>
+            <p class="pnl-not">Etkinleştirme bu müfredatı geçerli yapar ve şu anda geçerli olan müfredatı geçerli değil durumuna alır. Etkinleştirmeden önce veri bütünlüğü yeniden denetlenir; işlem denetim kaydına yazılır.</p>
+            @if (engelli)
+            {
+                <div id="etkinlestir-engeller" class="pnl-islem-uyari" role="note">
+                    <p>Etkinleştirilemez:</p>
+                    <ul>
+                        @foreach (var e in etk.Engeller) { <li>@e</li> }
+                        @foreach (var a in etk.Ayrintilar) { <li>@a</li> }
+                    </ul>
+                </div>
+            }
+            <form class="pnl-suzgec" method="post" asp-action="Etkinlestir" asp-route-id="@Model.Id">
+                <label class="pnl-alan">Program AKTS
+                    <input name="programAkts" value="@etk.GirilenAkts" inputmode="decimal" autocomplete="off" maxlength="12" required disabled="@engelli" />
+                </label>
+                <button type="submit" class="dugme" disabled="@engelli" aria-describedby="@(engelli ? "etkinlestir-engeller" : null)">Etkinleştir</button>
+            </form>
+        </section>
+    }
+
+    <div class="pnl-ayrinti-duzen">
+        <section class="pnl-dersler" aria-labelledby="planlar-baslik">
+            <h2 id="planlar-baslik" class="pnl-etiket">Ders planı</h2>
+            @if (Model.Plan.Yariyillar.Count == 0)
+            {
+                <p class="pnl-bos">Bu müfredatta yarıyıla yerleşmiş ders yok.</p>
+            }
+            @foreach (var y in Model.Plan.Yariyillar)
+            {
+                <div class="mfy-yariyil">
+                    <h3>@y.Yariyil. yarıyıl <span class="mfy-toplam">@S(y.Kredi) kredi · @S(y.Akts) AKTS</span></h3>
+                    <div class="pnl-tablo-kap">
+                        <table class="pnl-tablo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Kod</th>
+                                    <th scope="col">Ders</th>
+                                    <th scope="col">Tür</th>
+                                    <th scope="col" class="sag">Kredi</th>
+                                    <th scope="col" class="sag">AKTS</th>
+                                    <th scope="col">İçerik</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in y.Dersler)
+                                {
+                                    <tr>
+                                        <td class="sayi">@d.Kod</td>
+                                        <td>
+                                            @d.Ad
+                                            @if (d.OgretimDili.Length > 0 && d.OgretimDili != "Türkçe")
+                                            {
+                                                <small class="mfy-ikincil">@d.OgretimDili</small>
+                                            }
+                                        </td>
+                                        <td>@d.TurAdi</td>
+                                        <td class="sayi sag">@S(d.Kredi)</td>
+                                        <td class="sayi sag">@S(d.Akts)</td>
+                                        <td>@MufredatGorunumu.IcerikDurumuAdi(d.IcerikDurumu)</td>
+                                    </tr>
+                                }
+                                @foreach (var yuva in y.Yuvalar)
+                                {
+                                    <tr class="mfy-yuva">
+                                        <td class="sayi">—</td>
+                                        <td>@yuva.HavuzAdi <small class="mfy-ikincil">havuzdan @yuva.SecimSayisi ders seçilir</small></td>
+                                        <td>@((yuva.HavuzTuru + " seçmeli").Trim())</td>
+                                        <td class="sayi sag">@(yuva.YuvaKredisi is null ? "—" : S(yuva.ToplamKredi))</td>
+                                        <td class="sayi sag">@(yuva.YuvaAkts is null ? "—" : S(yuva.ToplamAkts))</td>
+                                        <td></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <aside class="pnl-yan" aria-label="Havuzlar ve yaz okulu">
+            <section aria-labelledby="havuz-baslik">
+                <h2 id="havuz-baslik" class="pnl-etiket">Seçmeli havuzlar</h2>
+                @if (Model.Havuzlar.Count == 0)
+                {
+                    <p class="pnl-bos">Bu müfredatta seçmeli havuz yok.</p>
+                }
+                else
+                {
+                    <ul class="pnl-belgeler">
+                        @foreach (var h in Model.Havuzlar)
+                        {
+                            <li>
+                                @h.Ad
+                                <span class="tur">@h.Kod · @h.Tur · <span class="sayisal">@h.DersSayisi</span> ders</span>
+                                <span class="kontrol">
+                                    @if (h.Kurallar.Count == 0)
+                                    {
+                                        <text>Seçim kuralı yok</text>
+                                    }
+                                    else
+                                    {
+                                        @string.Join("; ", h.Kurallar.Select(k => k.Metin))
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section aria-labelledby="yaz-baslik">
+                <h2 id="yaz-baslik" class="pnl-etiket">Yaz okulu durumu</h2>
+                @if (Model.YazOkulu.Count == 0)
+                {
+                    <p class="pnl-not">Bu müfredat için yaz okulu durumu girilmemiş.</p>
+                }
+                else
+                {
+                    <table class="pnl-tablo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Yıl</th>
+                                <th scope="col" class="sag">Açılıyor</th>
+                                <th scope="col" class="sag">Açılmıyor</th>
+                                <th scope="col" class="sag">Belirtilmedi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var yil in Model.YazOkulu)
+                            {
+                                <tr>
+                                    <td class="sayi">@yil.Yil</td>
+                                    <td class="sayi sag">@yil.Aciliyor</td>
+                                    <td class="sayi sag">@yil.Acilmiyor</td>
+                                    <td class="sayi sag">@yil.Belirtilmedi</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <p class="pnl-not">Belirtilmedi, o yıl için durumu girilmemiş derslerdir; açılmıyor anlamına gelmez.</p>
+                }
+            </section>
+        </aside>
+    </div>
+</section>

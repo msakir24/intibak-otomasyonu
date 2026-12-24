@@ -1,0 +1,50 @@
+/*
+  Kurumsal filigran, ana sayfa ve "Hazırlanıyor" dışındaki öğrenci sayfalarında (Müfredat, Başvurularım, Profilim...).
+  Ana sayfadakiyle aynı görsel, aynı dil ve aynı hareket (bkz. pages/ana-sayfa.css): kartal-filigran.png değiştirilmeden;
+  açık temada çarpma, koyu temada ters çevirme + ekran karışımı, yalnızca kartalın çizgileri görünür. Ana sayfa kendi
+  filigranını (.ana-duzen::before), "Hazırlanıyor" sayfaları kendi durağan filigranını (components.css) kullanır.
+
+  Yerleşim: içeriğin üst kısmında, ilk ekranı kaplayan kutuda ortalanır (contain); içeriğin arkasındadır (z-index -1,
+  .sayfa'ya z-index verilmez). Tıklama/odak almaz; sayfa yüksekliğini değiştirmez.
+  Hareket (filigran.js çalışırken, kökte .filigran-canli): geniş ekranda sayfada kaydırmanın 0,6 katı kadar aşağı
+  ilerler, yani içerikten daha yavaş yukarı kayar; telefonda da aynı. Azaltılmış harekette ve betik yokken durağandır.
+*/
+.sayfa:not(:has(.ana-duzen, .hazirlaniyor)) {
+    position: relative;
+}
+
+.sayfa:not(:has(.ana-duzen, .hazirlaniyor))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    width: min(1180px, 92vw);
+    height: min(100%, 100svh - var(--ust-yukseklik));
+    transform: translateX(-50%);
+    background: url("../img/kartal-filigran.png") center / contain no-repeat;
+    mix-blend-mode: multiply;
+    opacity: var(--filigran-opaklik);
+    pointer-events: none;
+    --filigran-opaklik: 0.12;
+}
+
+.filigran-canli .sayfa:not(:has(.ana-duzen, .hazirlaniyor))::before {
+    transform: translate(-50%, var(--filigran-kayma, 0px));
+}
+
+:root[data-theme="dark"] .sayfa:not(:has(.ana-duzen, .hazirlaniyor))::before {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    --filigran-opaklik: 0.11;
+}
+
+@media (max-width: 700px) {
+    .sayfa:not(:has(.ana-duzen, .hazirlaniyor))::before {
+        --filigran-opaklik: 0.09;
+    }
+
+    :root[data-theme="dark"] .sayfa:not(:has(.ana-duzen, .hazirlaniyor))::before {
+        --filigran-opaklik: 0.1;
+    }
+}

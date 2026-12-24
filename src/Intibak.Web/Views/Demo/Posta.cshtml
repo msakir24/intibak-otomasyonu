@@ -1,0 +1,32 @@
+@using Intibak.Web.Services.Hesap
+@model IReadOnlyList<DemoPosta>
+@{
+    ViewData["Title"] = "Demo posta kutusu";
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="posta-baslik">
+    <h1 id="posta-baslik" class="giris-baslik">Demo posta kutusu</h1>
+    <p class="giris-bilgi">Öğrenci kaydı ve şifre yenileme iletileri bu sayfaya gelir.</p>
+    <a asp-action="Posta" class="giris-baglanti">Posta kutusunu yenile</a>
+
+    @if (Model.Count == 0)
+    {
+        <p class="giris-bilgi">Henüz ileti yok.</p>
+    }
+    else
+    {
+        <ol class="giris-formu">
+            @foreach (var ileti in Model)
+            {
+                var eylem = ileti.Tur == HesapPostaTuru.OgrenciKaydi
+                    ? "Öğrenci hesabını doğrula" : "Şifreyi yenile";
+                <li>
+                    <p>Alıcı: @ileti.Alici</p>
+                    <a href="@ileti.Baglanti.AbsoluteUri" class="giris-baglanti">@eylem</a>
+                </li>
+            }
+        </ol>
+    }
+    <a asp-controller="Hesap" asp-action="Giris" class="giris-baglanti">Giriş ekranına dön</a>
+</section>

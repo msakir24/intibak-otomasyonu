@@ -1,0 +1,66 @@
+@model YazKartGorunumu
+@* Bir ders kartının salt okunur içeriği: bölüm dersi ile karşı ders yan yana, ardından ön kontroller. İçerik belgesi,
+   bulunulan alanın kendi "Belge" eyleminden (kendi yetki denetimiyle) indirilir. *@
+<div class="yzo-tablo-kap">
+    <table class="yzo-tablo">
+        <thead>
+            <tr>
+                <th scope="col"><span class="gorunmez">Taraf</span></th>
+                <th scope="col">Ders</th>
+                <th scope="col">Yerel kredi</th>
+                <th scope="col">AKTS</th>
+                <th scope="col">Öğretim dili</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Bölüm dersi</th>
+                <td>@Model.DersKodu @Model.DersAdi</td>
+                <td class="sayisal">@Model.DersKredisi</td>
+                <td class="sayisal">@Model.DersAktsi</td>
+                <td>@Model.DersDili</td>
+            </tr>
+            <tr>
+                <th scope="row">Karşı ders</th>
+                <td>@Model.KarsiDersKodu @Model.KarsiDersAdi</td>
+                <td class="sayisal">@Model.YerelKredi</td>
+                <td class="sayisal">@(Model.KarsiAkts ?? "—")</td>
+                <td>@Model.KarsiDil</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<dl class="yzo-bilgi">
+    <div><dt>Ders durumu</dt><dd>@Model.DersDurumu@(Model.MevcutNot is null ? "" : $" · mevcut not {Model.MevcutNot}")</dd></div>
+    <div><dt>Üniversite</dt><dd>@Model.KarsiUniversite</dd></div>
+    <div>
+        <dt>Program</dt>
+        <dd>@Model.KarsiProgram@(Model.OgrenciBeyani ? " · öğrenci beyanı" : "")</dd>
+    </div>
+    <div><dt>Programın taban puanı</dt><dd class="sayisal">@(Model.TabanPuan ?? "Veri yok")</dd></div>
+    <div><dt>Yaz okulu tarihleri</dt><dd class="sayisal">@Model.Tarihler</dd></div>
+    @if (Model.TakvimBaglantisi is not null)
+    {
+        <div><dt>Akademik takvim</dt><dd><a href="@Model.TakvimBaglantisi" target="_blank" rel="noopener noreferrer nofollow">@Model.TakvimBaglantisi</a></dd></div>
+    }
+    @if (Model.IcerikBaglantisi is not null || Model.IcerikBelgeAdi is not null)
+    {
+        <div>
+            <dt>Ders içeriği</dt>
+            <dd>
+                @if (Model.IcerikBelgeAdi is not null)
+                {
+                    <a asp-action="Belge" asp-route-id="@Model.BasvuruId" asp-route-belgeId="@Model.IcerikBelgeId">@Model.IcerikBelgeAdi</a>
+                }
+                @if (Model.IcerikBaglantisi is not null)
+                {
+                    <a href="@Model.IcerikBaglantisi" target="_blank" rel="noopener noreferrer nofollow">@Model.IcerikBaglantisi</a>
+                }
+            </dd>
+        </div>
+    }
+</dl>
+
+<h4 class="yzo-ara-baslik">Ön kontroller</h4>
+<partial name="_YazKontroller" model="Model.Kontroller" />

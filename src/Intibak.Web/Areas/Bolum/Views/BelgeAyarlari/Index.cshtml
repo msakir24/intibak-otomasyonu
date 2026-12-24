@@ -1,0 +1,138 @@
+@model BelgeAyarlariModeli
+@using Intibak.Web.Services.Ciktilar
+@{
+    ViewData["Title"] = "Belge ayarları";
+    var form = Model.Form;
+    var alanlar = new[]
+    {
+        (Ad: "Baslik", Baslik: "Kurum başlığı", Deger: form.Baslik, Sinir: BelgeSablonu.BaslikSiniri, Satir: 4),
+        (Ad: "Govde", Baslik: "Gövde metni", Deger: form.Govde, Sinir: BelgeSablonu.GovdeSiniri, Satir: 6),
+        (Ad: "Imza", Baslik: "İmza metni", Deger: form.Imza, Sinir: BelgeSablonu.ImzaSiniri, Satir: 2),
+        (Ad: "Ekler", Baslik: "Ek satırları", Deger: form.Ekler, Sinir: BelgeSablonu.EklerSiniri, Satir: 2),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/belge-ayarlari.css" asp-append-version="true" />
+}
+
+<section class="kap pnl belge-ayarlari">
+    <h1>Belge ayarları</h1>
+    <p class="pnl-alt-baslik">Komisyon kararlarının imzaları ve dekanlığa gönderilen üst yazının şablonu.</p>
+    <p>
+        <a asp-area="Bolum" asp-controller="Yonergeler" asp-action="Index">Yönergeler</a>
+        @if (User.IsInRole(Intibak.Web.Domain.Roller.KomisyonBaskani))
+        {
+            <text> · </text><a asp-area="Bolum" asp-controller="KuralAyarlari" asp-action="Index">Kural ayarları</a>
+        }
+    </p>
+    @if (TempData["Bildirim"] is string bildirim)
+    {
+        <p role="status" class="pnl-islem-basarili">@bildirim</p>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div role="alert" class="pnl-islem-hata" asp-validation-summary="All"></div>
+        @if (Context.Response.StatusCode == 409)
+        {
+            <p><a asp-action="Index">Güncel ayarları aç</a></p>
+        }
+    }
+
+    <div class="belge-ayarlari-yerlesim">
+        @if (Model.Duzenleyebilir)
+        {
+            <form asp-action="Kaydet" method="post" class="pnl-komisyon-form belge-ayarlari-form"
+                  data-belge-ayarlari data-onizleme-url="@Url.Action("Onizle")" data-ust-sinir="@BelgeAyarlariIcerigi.UyeSiniri">
+                <input type="hidden" name="Surum" value="@form.Surum" />
+                <section aria-labelledby="sablon-baslik">
+                    <h2 id="sablon-baslik">Üst yazı şablonu</h2>
+                    <div class="belge-sablon-alanlari">
+                        @foreach (var alan in alanlar)
+                        {
+                            <label>@alan.Baslik
+                                <textarea name="@alan.Ad" maxlength="@alan.Sinir" rows="@alan.Satir" required>@alan.Deger</textarea>
+                            </label>
+                        }
+                    </div>
+                    <details class="belge-degiskenler">
+                        <summary>Kullanılabilir değişkenler</summary>
+                        <ul>
+                            @foreach (var degisken in BelgeSablonu.Degiskenler)
+                            {
+                                <li><code>@degisken</code></li>
+                            }
+                        </ul>
+                        <p>Yazı hazırlanırken değişkenler belgeye ait değerlerle doldurulur. İmza metninde <code>@BelgeSablonu.BaskanDegiskeni</code> kullanın.</p>
+                    </details>
+                </section>
+
+                <section aria-labelledby="uyeler-baslik" class="belge-uyeler">
+                    <h2 id="uyeler-baslik">Komisyon üyeleri</h2>
+                    <p class="pnl-alt-baslik">Bir üyeyi başkan olarak seçin. Tamamlanan kararlar o sıradaki imza listesini kullanır.</p>
+                    <div data-uyeler>
+                        @for (var i = 0; i < form.Uyeler.Count; i++)
+                        {
+                            <partial name="_Uye" model="(form.Uyeler[i], i)" />
+                        }
+                    </div>
+                    <template data-yeni-uye>
+                        <partial name="_Uye" model="(new KomisyonUyesiForm(), 0)" />
+                    </template>
+                    <button type="button" class="pnl-dugme-ikincil" data-uye-ekle hidden>Üye ekle</button>
+                </section>
+                <div class="belge-ayarlari-eylemler">
+                    <button type="submit" class="dugme">Belge ayarlarını kaydet</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="belge-salt-okunur">
+                <section aria-labelledby="salt-sablon-baslik">
+                    <h2 id="salt-sablon-baslik">Üst yazı şablonu</h2>
+                    <dl>
+                        @foreach (var alan in alanlar)
+                        {
+                            <dt>@alan.Baslik</dt>
+                            <dd>@alan.Deger</dd>
+                        }
+                    </dl>
+                </section>
+                <section aria-labelledby="salt-uyeler-baslik" class="belge-uyeler">
+                    <h2 id="salt-uyeler-baslik">Komisyon üyeleri</h2>
+                    @if (form.Uyeler.Count == 0)
+                    {
+                        <p class="pnl-bos">Komisyon imza listesi henüz tanımlanmadı.</p>
+                    }
+                    else
+                    {
+                        <dl>
+                            @foreach (var uye in form.Uyeler.OrderByDescending(u => u.Baskan))
+                            {
+                                <dt>@uye.Unvan @uye.AdSoyad</dt>
+                                <dd>@(uye.Baskan ? "Komisyon Başkanı" : "Komisyon Üyesi") · @uye.Eposta</dd>
+                            }
+                        </dl>
+                    }
+                </section>
+            </div>
+        }
+
+        <section class="belge-onizleme" aria-labelledby="onizleme-baslik">
+            <h2 id="onizleme-baslik">Üst yazı önizlemesi</h2>
+            <p class="pnl-alt-baslik">Örnek verilerle doldurulan şablon alanları.</p>
+            <p role="status" class="belge-onizleme-durum" data-onizleme-durum></p>
+            <div class="belge-onizleme-metin">
+                <p data-onizleme="baslik" class="belge-onizleme-kurum">@Model.Onizleme.Baslik</p>
+                <p data-onizleme="govde">@Model.Onizleme.Govde</p>
+                <p data-onizleme="imza" class="belge-onizleme-imza">@Model.Onizleme.Imza</p>
+                <p data-onizleme="ekler">@Model.Onizleme.Ekler</p>
+            </div>
+        </section>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/belge-ayarlari.js" asp-append-version="true" defer></script>
+}

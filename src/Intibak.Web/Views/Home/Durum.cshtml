@@ -1,0 +1,22 @@
+@model int
+@{
+    var bulunamadi = Model == StatusCodes.Status404NotFound;
+    var baslik = bulunamadi ? "Sayfa bulunamadı" : "İstek tamamlanamadı";
+    ViewData["Title"] = baslik;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/kurumsal.css" asp-append-version="true" />
+}
+
+<section class="kurumsal" aria-labelledby="hata-baslik">
+    <h1 id="hata-baslik">@baslik</h1>
+    @if (bulunamadi)
+    {
+        <p>Aradığınız sayfa yok veya bu hesapla görüntülenemiyor. Adresi kontrol edin ya da ana sayfadan devam edin.</p>
+    }
+    else
+    {
+        <p>Gönderilen bilgiler işlenemedi. Sayfa uzun süre açık kaldıysa önceki sayfaya dönün, sayfayı yenileyin ve işlemi yeniden deneyin.</p>
+    }
+    <p class="kurumsal-donus"><a href="~/">Ana sayfaya dön</a></p>
+</section>

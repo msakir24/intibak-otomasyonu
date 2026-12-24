@@ -1,0 +1,162 @@
+@model YazPanelAyrintiViewModel
+@using Intibak.Web.Services
+@using Intibak.Web.Services.YazOkulu
+@{
+    ViewData["Title"] = $"Yaz okulu başvurusu {Model.BasvuruNo}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-action="Basvurular" asp-route-donem="@Model.DonemId">← @Model.Yil yaz okulu başvuruları</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">@Model.AdSoyad</h1>
+            <p class="pnl-kunye">
+                <span class="sayisal">@Model.OgrenciNo</span>
+                <span class="sayisal">@Model.BasvuruNo</span>
+                @if (Model.GonderilmeZamani is { } gonderilme)
+                {
+                    <span class="sayisal">Gönderildi: @TurkiyeZamani.Tarih(gonderilme)</span>
+                }
+                <span class="pnl-durum @Model.DurumSinifi">@Model.Durum</span>
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Hata"] is string hata)
+    {
+        <p role="alert" class="pnl-islem-hata">@hata</p>
+    }
+    @if (TempData["Bildirim"] is string bildirim)
+    {
+        <p role="status" class="pnl-islem-basarili">@bildirim</p>
+    }
+    @if (Model.Hatalar.Count > 0)
+    {
+        <div role="alert" class="pnl-islem-hata">
+            <p>Görüşler kaydedilmedi:</p>
+            <ul>
+                @foreach (var h in Model.Hatalar)
+                {
+                    <li>@h</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="pnl-ayrinti-duzen">
+        <div class="pnl-dersler">
+            <h2>Almak istenen dersler</h2>
+            <p class="pnl-not">@YazOkuluMetinleri.IcerikHatirlatmasi Ön kontroller karar vermez.</p>
+
+            @if (Model.Duzenlenebilir)
+            {
+                <form asp-action="GorusKaydet" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" name="SurumDamgasi" value="@Model.Form.SurumDamgasi" />
+                    @for (var i = 0; i < Model.Kartlar.Count; i++)
+                    {
+                        var k = Model.Kartlar[i];
+                        var f = Model.Form.Kartlar[i];
+                        <article class="yzo-kart" aria-labelledby="kart-@k.Id">
+                            <h3 id="kart-@k.Id">@k.DersKodu @k.DersAdi</h3>
+                            <partial name="_YazKart" model="k" />
+
+                            <div class="yzo-gorus-formu" role="group" aria-label="@k.DersKodu için komisyon görüşü" data-gorus>
+                                <input type="hidden" name="Kartlar[@i].KartId" value="@k.Id" />
+                                <label class="pnl-alan">Görüş
+                                    <select name="Kartlar[@i].Gorus" data-gorus-secim>
+                                        <option value="">Değerlendirilmedi</option>
+                                        <option value="@YazOkuluGorusu.Uygun" selected="@(f.Gorus == YazOkuluGorusu.Uygun)">Uygun</option>
+                                        <option value="@YazOkuluGorusu.UygunDegil" selected="@(f.Gorus == YazOkuluGorusu.UygunDegil)">Uygun değil</option>
+                                    </select>
+                                </label>
+                                <label class="pnl-alan">Gerekçe (“Uygun değil” için zorunlu; öğrenci yayından sonra görür)
+                                    <textarea name="Kartlar[@i].Gerekce" maxlength="@YazOkuluGorusKurallari.GerekceEnUzun" data-gerekce data-oneri="@k.GerekceOnerisi">@f.Gerekce</textarea>
+                                </label>
+                                @if (k.GerekceOnerisi is not null)
+                                {
+                                    <p class="pnl-not">Ön kontrolden önerilen gerekçe: @k.GerekceOnerisi</p>
+                                }
+                                <label class="yzo-onay">
+                                    <input type="checkbox" name="Kartlar[@i].IcerikDegerlendirildi" value="true" checked="@f.IcerikDegerlendirildi" />
+                                    <span>Karşı dersin içeriğinin bölüm dersine eşdeğerliği değerlendirildi (“Uygun” için gerekli)</span>
+                                </label>
+                            </div>
+                        </article>
+                    }
+                    <div class="yzo-form-alt">
+                        <button type="submit" class="dugme">Görüşleri kaydet</button>
+                        <button type="submit" class="pnl-dugme-ikincil" name="Tamamla" value="true">Kaydet ve değerlendirmeyi tamamla</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                @if (Model.DuzenlemeEngeli is not null)
+                {
+                    <p class="pnl-islem-uyari">@Model.DuzenlemeEngeli</p>
+                }
+                @foreach (var k in Model.Kartlar)
+                {
+                    <article class="yzo-kart" aria-labelledby="kart-@k.Id">
+                        <div class="yzo-kart-ust">
+                            <h3 id="kart-@k.Id">@k.DersKodu @k.DersAdi</h3>
+                            <p>Komisyon görüşü: <strong>@(k.Gorus is { } gorus ? YazOkuluMetinleri.GorusAdi(gorus) : "Değerlendirilmedi")</strong></p>
+                        </div>
+                        @if (k.Gerekce is not null)
+                        {
+                            <p class="yzo-gerekce"><span class="yzo-gerekce-ad">Gerekçe</span> @k.Gerekce</p>
+                        }
+                        <partial name="_YazKart" model="k" />
+                    </article>
+                }
+                @if (Model.YenidenAcilabilir)
+                {
+                    <form asp-action="YenidenAc" asp-route-id="@Model.Id" method="post" class="yzo-form-alt">
+                        <input type="hidden" name="surumDamgasi" value="@Model.SurumDamgasi" />
+                        <button type="submit" class="pnl-dugme-ikincil">Değerlendirmeyi yeniden aç</button>
+                    </form>
+                }
+            }
+        </div>
+
+        <aside class="pnl-yan" aria-label="Başvuru bilgileri">
+            <section>
+                <h2 class="pnl-etiket">Genel bilgiler</h2>
+                <dl class="pnl-bilgi">
+                    @foreach (var (ad, deger) in Model.Genel)
+                    {
+                        <dt>@ad</dt>
+                        <dd>@deger</dd>
+                    }
+                </dl>
+            </section>
+            <section>
+                <h2 class="pnl-etiket">Başvurunun tamamı</h2>
+                <partial name="_YazKontroller" model="Model.GenelKontroller" />
+            </section>
+            <section>
+                <h2 class="pnl-etiket">Belgeler</h2>
+                <ul class="pnl-belgeler">
+                    @foreach (var b in Model.Belgeler)
+                    {
+                        <li>
+                            <span class="tur">@b.TurAdi</span>
+                            <a asp-action="Belge" asp-route-id="@Model.Id" asp-route-belgeId="@b.Id">@b.Ad</a>
+                            <span class="kontrol">@b.Kontrol</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+            <section>
+                <p class="pnl-not">@YazOkuluMetinleri.OnDegerlendirmeNotu</p>
+            </section>
+        </aside>
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/yaz-gorus.js" asp-append-version="true"></script>
+}

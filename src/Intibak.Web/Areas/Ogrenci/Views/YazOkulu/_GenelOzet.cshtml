@@ -1,0 +1,7 @@
+@model IReadOnlyList<(string Ad, string Deger)>
+<dl class="bsv-ozet">
+    @foreach (var (ad, deger) in Model)
+    {
+        <div><dt>@ad</dt><dd>@deger</dd></div>
+    }
+</dl>

@@ -1,0 +1,45 @@
+@using Intibak.Web.Domain
+@using Intibak.Web.Services.Yetkilendirme
+@{
+    ViewData["Title"] = "Parola değiştir";
+    // Sayfa iki panelden de açılır; kullanıcı kendi panelinin yerleşimini görür.
+    Layout = User.IsInRole(Roller.SistemYoneticisi)
+        ? "~/Areas/Yonetim/Views/Shared/_YonetimLayout.cshtml"
+        : "~/Areas/Bolum/Views/Shared/_BolumLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yonetim-hesaplar.css" asp-append-version="true" />
+}
+
+<section class="kap pnl yh" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Parola değiştir</h1>
+            <p class="pnl-alt-baslik">Hesabınızın giriş parolasını yenileyin.</p>
+        </div>
+    </div>
+
+    @if (TempData["Bildirim"] is string bildirim)
+    {
+        <p role="status" class="pnl-islem-basarili">@bildirim</p>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div role="alert" class="pnl-islem-hata" asp-validation-summary="All"></div>
+    }
+
+    <form asp-area="" asp-controller="Parola" asp-action="Degistir" method="post" class="yh-form parola-formu">
+        <label>Mevcut parola
+            <input type="password" name="MevcutParola" required autocomplete="current-password" maxlength="@PersonelHesapKurallari.ParolaEnUzun" />
+        </label>
+        <label>Yeni parola
+            <input type="password" name="YeniParola" required autocomplete="new-password" maxlength="@PersonelHesapKurallari.ParolaEnUzun" aria-describedby="parola-kural" />
+        </label>
+        <label>Yeni parola (tekrar)
+            <input type="password" name="YeniParolaTekrar" required autocomplete="new-password" maxlength="@PersonelHesapKurallari.ParolaEnUzun" />
+        </label>
+        <p id="parola-kural" class="pnl-not">En az @PersonelHesapKurallari.ParolaEnAz karakter; büyük harf, küçük harf, rakam ve simge içermelidir.</p>
+        <button type="submit" class="dugme">Parolayı değiştir</button>
+    </form>
+</section>

@@ -1,0 +1,174 @@
+@using Intibak.Web.Services.MufredatAktarimi
+@model MufredatAktarimiViewModel
+@{
+    ViewData["Title"] = "Müfredat içe aktarma";
+    static string S(decimal d) => MufredatYonetimiBicimi.Sayi(d);
+    var enBuyukMb = ExcelOkuyucu.EnBuyukBoyut / (1024 * 1024);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/mufredat-yonetimi.css" asp-append-version="true" />
+}
+
+<section class="kap pnl mfy" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-controller="Mufredat" asp-action="Index">← Müfredatlar</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Müfredat içe aktarma</h1>
+            <p class="pnl-alt-baslik">Dosya önce denetlenir; onaylamadan hiçbir şey kaydedilmez.</p>
+        </div>
+    </div>
+
+    @if (Model.Hata is not null) { <p role="alert" class="pnl-islem-hata">@Model.Hata</p> }
+
+    @if (Model.HataSayisi > 0)
+    {
+        <section class="mfy-rapor" aria-labelledby="hata-baslik">
+            <h2 id="hata-baslik">Dosyada @Model.HataSayisi hata var</h2>
+            <p role="alert" class="pnl-not">Hiçbir şey kaydedilmedi. Hataları dosyada düzeltip yeniden yükleyin.</p>
+            <partial name="_Bildirimler" model="Model.Hatalar" />
+            @if (Model.HataSayisi > Model.Hatalar.Count) { <p class="pnl-not">@(Model.HataSayisi - Model.Hatalar.Count) hata daha var; ilk @Model.Hatalar.Count hata gösteriliyor.</p> }
+        </section>
+    }
+
+    @if (Model.UyariSayisi > 0)
+    {
+        <section class="mfy-rapor" aria-labelledby="uyari-baslik">
+            <h2 id="uyari-baslik">@Model.UyariSayisi uyarı</h2>
+            <p class="pnl-not">Uyarılar kaydı engellemez.</p>
+            <partial name="_Bildirimler" model="Model.Uyarilar" />
+            @if (Model.UyariSayisi > Model.Uyarilar.Count) { <p class="pnl-not">@(Model.UyariSayisi - Model.Uyarilar.Count) uyarı daha var; ilk @Model.Uyarilar.Count uyarı gösteriliyor.</p> }
+        </section>
+    }
+
+    @if (Model.Ozet is { } o)
+    {
+        <section class="mfy-onizleme" aria-labelledby="ozet-baslik">
+            <h2 id="ozet-baslik">@o.Ad</h2>
+            <p class="pnl-not">@o.DosyaAdi dosyası hatasız; henüz kaydedilmedi.</p>
+
+            <dl class="pnl-sayilar">
+                <div><dt>Ders</dt><dd>@o.Dersler.Count</dd></div>
+                <div><dt>Zorunlu</dt><dd>@o.Zorunlu</dd></div>
+                <div><dt>Ortak zorunlu</dt><dd>@o.OrtakZorunlu</dd></div>
+                <div><dt>Seçmeli</dt><dd>@o.Secmeli</dd></div>
+                <div><dt>Seçmeli havuz</dt><dd>@o.Havuz</dd></div>
+                <div><dt>Seçim kuralı</dt><dd>@o.SecimKurali</dd></div>
+                <div><dt>Havuz–ders bağlantısı</dt><dd>@o.HavuzDersi</dd></div>
+                @if (o.KaynakFarki > 0) { <div><dt>Kaynak farkı</dt><dd>@o.KaynakFarki</dd></div> }
+            </dl>
+
+            <p class="pnl-not">
+                @if (o.YazAciliyor + o.YazAcilmiyor > 0)
+                {
+                    <text>@o.YazOkuluYili yaz okulu: @o.YazAciliyor derste açılıyor, @o.YazAcilmiyor derste açılmıyor, @(o.Dersler.Count - o.YazAciliyor - o.YazAcilmiyor) derste belirtilmedi.</text>
+                }
+                else
+                {
+                    <text>Dosyada yaz okulu durumu yok.</text>
+                }
+            </p>
+
+            @if (o.Yariyillar.Count > 0)
+            {
+                <div class="pnl-tablo-kap">
+                    <table class="pnl-tablo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Yarıyıl</th>
+                                <th scope="col" class="sag">Zorunlu ders</th>
+                                <th scope="col" class="sag">Seçmeli yuva</th>
+                                <th scope="col" class="sag">Kredi</th>
+                                <th scope="col" class="sag">AKTS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var y in o.Yariyillar)
+                            {
+                                <tr>
+                                    <td class="sayi">@y.Yariyil. yarıyıl</td>
+                                    <td class="sayi sag">@y.DersSayisi</td>
+                                    <td class="sayi sag">@y.SecmeliYuvaSayisi</td>
+                                    <td class="sayi sag">@S(y.Kredi)</td>
+                                    <td class="sayi sag">@S(y.Akts)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row">Toplam</th>
+                                <td class="sayi sag">@o.Yariyillar.Sum(y => y.DersSayisi)</td>
+                                <td class="sayi sag">@o.Yariyillar.Sum(y => y.SecmeliYuvaSayisi)</td>
+                                <td class="sayi sag">@S(o.Yariyillar.Sum(y => y.Kredi))</td>
+                                <td class="sayi sag">@S(o.Yariyillar.Sum(y => y.Akts))</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <p class="pnl-not">Zorunlu ders sütunu ortak zorunluları da içerir. Yuva kredisi veya AKTS’si yazılmamış seçim kuralları toplama katılmaz.</p>
+            }
+
+            @if (o.Dersler.Count > 0)
+            {
+                <details class="mfy-ders-listesi">
+                    <summary>Dosyadaki dersler (@o.Dersler.Count)</summary>
+                    <div class="pnl-tablo-kap">
+                        <table class="pnl-tablo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Kod</th>
+                                    <th scope="col">Ders</th>
+                                    <th scope="col">Tür</th>
+                                    <th scope="col" class="sag">Yarıyıl</th>
+                                    <th scope="col" class="sag">Kredi</th>
+                                    <th scope="col" class="sag">AKTS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in o.Dersler)
+                                {
+                                    <tr>
+                                        <td class="sayi">@d.Kod</td>
+                                        <td>@d.Ad</td>
+                                        <td>@d.Tur</td>
+                                        <td class="sayi sag">@(d.Yariyil?.ToString() ?? "—")</td>
+                                        <td class="sayi sag">@S(d.Kredi)</td>
+                                        <td class="sayi sag">@S(d.Akts)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
+
+            <form class="mfy-onay" method="post" asp-action="Kaydet">
+                <input type="hidden" name="belirtec" value="@o.Belirtec" />
+                <label>
+                    <input type="checkbox" name="onay" value="true" required />
+                    <span>Özeti inceledim; bu dosyadan yeni bir müfredat oluşturulsun.</span>
+                </label>
+                <button type="submit" class="dugme">Müfredatı kaydet</button>
+                <p class="pnl-not">Yeni müfredat “geçerli değil” durumunda oluşur. Mevcut müfredat ve başvurular değişmez; etkinleştirme ayrıca yapılır. Bu önizleme @((int)MufredatOnizlemeDeposu.Sure.TotalMinutes) dakika geçerlidir.</p>
+            </form>
+        </section>
+    }
+
+    <div class="pnl-ayrinti-duzen">
+        <section class="pnl-dersler" aria-labelledby="yukle-baslik">
+            <h2 id="yukle-baslik" class="pnl-etiket">@(Model.Ozet is null ? "Dosya yükle" : "Başka dosya yükle")</h2>
+            <form asp-action="Onizle" method="post" enctype="multipart/form-data" class="pnl-suzgec mfy-yukle">
+                <label class="pnl-alan">Excel dosyası (.xlsx, en fazla @enBuyukMb MB)
+                    <input type="file" name="dosya" accept="@ExcelOkuyucu.Uzanti,@ExcelOkuyucu.IcerikTuru" required />
+                </label>
+                <button type="submit" class="@(Model.Ozet is null ? "dugme" : "pnl-dugme-ikincil")">Dosyayı denetle</button>
+            </form>
+        </section>
+
+        <aside class="pnl-yan" aria-labelledby="sablon-baslik">
+            <h2 id="sablon-baslik" class="pnl-etiket">Şablon</h2>
+            <p class="pnl-not">Boş şablonda sayfalar, sütunlar ve seçim listeleri hazırdır; her sütunun kuralı Açıklama sayfasında yazar. Örnek ders içermez.</p>
+            <p><a asp-action="Sablon">Boş şablonu indir (.xlsx)</a></p>
+        </aside>
+    </div>
+</section>

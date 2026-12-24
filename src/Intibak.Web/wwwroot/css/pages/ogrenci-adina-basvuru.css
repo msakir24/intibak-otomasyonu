@@ -1,0 +1,104 @@
+.adina form {
+    max-width: 70rem;
+}
+
+.adina [hidden] {
+    display: none !important;
+}
+
+.adina-bolum,
+.adina-ders {
+    min-width: 0;
+    margin: 0 0 var(--b-5);
+    padding: var(--b-4) 0 0;
+    border: 0;
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.adina-bolum > legend,
+.adina-ogrenci-baslik {
+    padding: 0 var(--b-3) 0 0;
+    font: 600 var(--yazi-xl) / var(--satir-baslik) var(--font-baslik);
+}
+
+.adina-ogrenci {
+    margin-top: var(--b-5);
+}
+
+.adina-ogrenci h3 {
+    margin-top: var(--b-5);
+    margin-bottom: var(--b-2);
+    font-size: var(--yazi-l);
+}
+
+.adina-alanlar {
+    display: grid;
+    gap: var(--b-3) var(--b-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+}
+
+.adina-ders > legend {
+    padding-right: var(--b-3);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+}
+
+.adina-ders-alanlari {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.adina .pnl-alan {
+    min-width: 0;
+}
+
+.adina .pnl-alan input,
+.adina .pnl-alan select,
+.adina .pnl-alan textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.adina .pnl-alan textarea,
+.adina .pnl-alan input[type="file"] {
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    padding: var(--b-2) var(--b-3);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+}
+
+.adina-onay {
+    display: flex;
+    align-items: baseline;
+    gap: var(--b-2);
+    max-width: 75ch;
+}
+
+.adina-ogrenci > .adina-onay {
+    margin: var(--b-4) 0;
+}
+
+.adina-ders-islemleri,
+.adina-islemler {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-3);
+}
+
+.adina-hata {
+    max-width: 75ch;
+    margin-bottom: var(--b-5);
+    padding: var(--b-4);
+    border: var(--cizgi) solid var(--hata);
+    color: var(--hata);
+}
+
+.adina-hata ul {
+    list-style: disc;
+    padding-inline-start: var(--b-5);
+}

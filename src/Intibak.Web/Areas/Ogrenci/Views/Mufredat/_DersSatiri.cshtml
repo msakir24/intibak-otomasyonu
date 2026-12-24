@@ -1,0 +1,39 @@
+@using Intibak.Web.Domain
+@model MufredatDersiSatiri
+@*
+  Müfredat tablosunda bir ders satırı (yarıyıl tablosu ve havuz tablosu). Dar ekranda satır alt alta dizilir;
+  data-etiket, hücrenin adını gösterir.
+*@
+@{
+    var turSinifi = Model.Tur switch
+    {
+        DersTuru.Zorunlu => "mfr-tur-zorunlu",
+        DersTuru.OrtakZorunlu => "mfr-tur-ortak",
+        _ => "mfr-tur-secmeli",
+    };
+}
+<tr>
+    <td class="sayisal" data-etiket="Kod">@Model.Kod</td>
+    <td data-etiket="Ders">
+        @Model.Ad
+        @if (Model.OgretimDili != "Türkçe" && Model.OgretimDili != "")
+        {
+            <span class="mfr-ikincil">@Model.OgretimDili</span>
+        }
+    </td>
+    <td data-etiket="Tür"><span class="mfr-tur @turSinifi">@Model.TurAdi</span></td>
+    <td class="mfr-sayi sayisal" data-etiket="T">@Model.TeorikSaat</td>
+    <td class="mfr-sayi sayisal" data-etiket="U">@Model.UygulamaSaat</td>
+    <td class="mfr-sayi sayisal" data-etiket="Kredi">@Model.Kredi.ToString("0.##")</td>
+    <td class="mfr-sayi sayisal" data-etiket="AKTS">@Model.Akts.ToString("0.##")</td>
+    <td data-etiket="İçerik">
+        @if (Model.IcerikVar)
+        {
+            <a class="metin-baglanti" asp-action="Ders" asp-route-id="@Model.Id" aria-label="@MufredatGorunumu.IcerikDurumuAdi(Model.IcerikDurumu): @Model.Kod @Model.Ad">@MufredatGorunumu.IcerikDurumuAdi(Model.IcerikDurumu)</a>
+        }
+        else
+        {
+            <span class="mfr-icerik-yok">@MufredatGorunumu.IcerikDurumuAdi(Model.IcerikDurumu)</span>
+        }
+    </td>
+</tr>

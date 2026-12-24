@@ -1,0 +1,86 @@
+@model YazOkuluAnaViewModel
+@{
+    ViewData["Title"] = "Yaz okulu başvurusu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Yaz okulu başvurusu</h1>
+        <partial name="_Iletiler" />
+    </header>
+
+    @if (Model.AcikDonemYili is { } yil && !Model.DonemdeBasvuruVar)
+    {
+        <div class="bsv-yeni">
+            <ol class="bsv-adim-ozeti">
+                <li>Genel bilgiler ve transkript</li>
+                <li>Almak istenen dersler</li>
+                <li>Kontrol ve gönder</li>
+            </ol>
+
+            <div class="bsv-yeni-islem">
+                <p>@yil yaz okulu başvuruları açık. Başka bir üniversiteden almak istediğiniz dersleri bu başvuruyla bildirirsiniz; başvurunuz taslak olarak kaydedilir ve kaldığınız yerden sürer.</p>
+                <p class="bsv-not">@Intibak.Web.Services.YazOkulu.YazOkuluMetinleri.TalepBilgisi</p>
+                @if (Model.ProfilDolu)
+                {
+                    <form asp-action="Yeni" method="post">
+                        <button type="submit" class="dugme">Taslağı oluştur</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="bsv-uyari" role="status">Giriş türünüz ve öğretim türünüz profilden alındığı için önce profilinizi doldurun.</p>
+                    <a class="dugme" asp-controller="Profilim" asp-action="Index">Profilime git</a>
+                }
+            </div>
+        </div>
+    }
+    else if (Model.AcikDonemYili is null)
+    {
+        <p class="yzo-donem-yok">Yaz okulu başvuru dönemi şu an açık değil.</p>
+    }
+
+    @if (Model.Basvurular.Count > 0)
+    {
+        <h2 class="bsv-bolum">Başvurularım</h2>
+        <table class="bsv-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Başvuru no</th>
+                    <th scope="col">Yaz dönemi</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Ders</th>
+                    <th scope="col">Son güncelleme</th>
+                    <th scope="col"><span class="gorunmez">İşlem</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.Basvurular)
+                {
+                    <tr>
+                        <td class="sayisal">@b.BasvuruNo</td>
+                        <td class="sayisal">@b.Yil</td>
+                        <td><span class="bsv-isaret @(b.Taslak ? "bsv-isaret-taslak" : "bsv-isaret-gonderildi")">@b.Durum</span></td>
+                        <td class="sayisal">@b.DersSayisi ders</td>
+                        <td class="sayisal">@TurkiyeZamani.Yerel(b.GuncellenmeZamani).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="bsv-islem">
+                            @if (b.Taslak)
+                            {
+                                <a class="metin-baglanti" asp-action="Duzenle" asp-route-id="@b.Id" aria-label="Taslağa devam et: @b.BasvuruNo">Taslağa devam et</a>
+                            }
+                            else
+                            {
+                                <a class="metin-baglanti" asp-action="Sonuc" asp-route-id="@b.Id" aria-label="Başvuruyu görüntüle: @b.BasvuruNo">Başvuruyu görüntüle</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

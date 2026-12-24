@@ -1,0 +1,21 @@
+@* Yaz okulu ekranları arasında geçiş ve işlem iletileri. *@
+@{
+    var eylem = ViewContext.RouteData.Values["action"] as string;
+    var denetleyici = ViewContext.RouteData.Values["controller"] as string;
+    var puanlar = eylem is "TabanPuanlari" or "TabanPuaniYukle";
+}
+<nav aria-label="Yaz okulu">
+    <ul class="yzo-bolumler">
+        <li><a asp-controller="YazOkulu" asp-action="Index" aria-current="@(denetleyici == "YazOkulu" ? "page" : null)">Dönemler ve başvurular</a></li>
+        <li><a asp-controller="YazOkuluVerileri" asp-action="DersDurumlari" aria-current="@(eylem == "DersDurumlari" ? "page" : null)">Açılan dersler</a></li>
+        <li><a asp-controller="YazOkuluVerileri" asp-action="TabanPuanlari" aria-current="@(puanlar ? "page" : null)">Taban puanlar</a></li>
+    </ul>
+</nav>
+@if (TempData["Hata"] is string hata)
+{
+    <p role="alert" class="pnl-islem-hata">@hata</p>
+}
+@if (TempData["Bildirim"] is string bildirim)
+{
+    <p role="status" class="pnl-islem-basarili">@bildirim</p>
+}

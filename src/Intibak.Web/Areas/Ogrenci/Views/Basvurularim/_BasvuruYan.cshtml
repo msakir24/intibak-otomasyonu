@@ -1,0 +1,34 @@
+@model BasvuruYanModeli
+@* Taslak sayfalarının yan bölümü: dört adım ve başvuru bilgileri. Açık olmayan, geçilebilir adım bağlantıdır. *@
+<aside class="bsv-yan" aria-label="Başvuru adımları">
+    <ol class="bsv-adimlar">
+        @foreach (var adim in Model.Adimlar)
+        {
+            var acik = adim.No == Model.AcikAdim;
+            <li class="bsv-adim bsv-adim-@adim.Durum.ToString().ToLowerInvariant()" aria-current="@(acik ? "step" : null)">
+                <span class="bsv-adim-no sayisal">@adim.No</span>
+                @if (adim.Eylem is not null && !acik)
+                {
+                    <a class="bsv-adim-ad" asp-action="@adim.Eylem" asp-route-id="@Model.Id">@adim.Baslik</a>
+                }
+                else
+                {
+                    <span class="bsv-adim-ad">@adim.Baslik</span>
+                }
+                <span class="bsv-adim-durum">@(adim.Durum switch
+                {
+                    BasvuruAdimDurumu.Tamamlandi => "Tamamlandı",
+                    BasvuruAdimDurumu.Simdiki => "Devam ediyor",
+                    BasvuruAdimDurumu.Baslanmadi => "Başlanmadı",
+                    _ => "Hazırlanıyor",
+                })</span>
+            </li>
+        }
+    </ol>
+
+    <dl class="bsv-bilgi">
+        <div><dt>Başvuru no</dt><dd class="sayisal">@Model.BasvuruNo</dd></div>
+        <div><dt>Oluşturulma</dt><dd class="sayisal">@TurkiyeZamani.Yerel(Model.OlusturulmaZamani).ToString("dd.MM.yyyy HH:mm")</dd></div>
+        <div><dt>Son kayıt</dt><dd class="sayisal">@TurkiyeZamani.Yerel(Model.GuncellenmeZamani).ToString("dd.MM.yyyy HH:mm")</dd></div>
+    </dl>
+</aside>

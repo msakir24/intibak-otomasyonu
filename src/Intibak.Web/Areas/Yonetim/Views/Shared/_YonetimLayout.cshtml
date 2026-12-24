@@ -1,0 +1,38 @@
+@* Yönetim alanının (sistem yöneticisi) ortak yerleşimi: bölüm panelindeki tasarım diliyle aynı (panel.css, layout.css, bölüm
+   headbar'ıyla aynı sınıflar); yalnızca menü ve rol farklıdır. Filigran bölüm panelindekiyle aynıdır. *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · İntibak Otomasyonu</title>
+    <partial name="_TemaBaslangic" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/panel.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bolum yonetim">
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+
+    @* Tam yol: bu yerleşimi alan dışındaki Views/Parola sayfası da kullanır. *@
+    <partial name="~/Areas/Yonetim/Views/Shared/_YonetimHeadbar.cshtml" />
+
+    <main id="icerik" class="sayfa" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <footer class="alt-bilgi">
+        <div class="kap alt-bilgi-ic">
+            <span>Selçuk Üniversitesi Teknoloji Fakültesi</span>
+            <span>İntibak Otomasyonu</span>
+        </div>
+    </footer>
+
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/filigran.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

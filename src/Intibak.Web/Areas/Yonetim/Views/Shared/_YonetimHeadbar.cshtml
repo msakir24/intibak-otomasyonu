@@ -1,0 +1,59 @@
+@{
+    // Ad, personel no ve rol oturumdaki kullanıcıdan.
+    var yonetici = Intibak.Web.Services.Yetkilendirme.PersonelOturumu.Ozet(User);
+    var parola = ViewContext.RouteData.Values["controller"] as string == "Parola";
+}
+
+@*
+  Bölüm paneli headbar'ıyla aynı yapı ve sınıflar (layout.css): solda menü, ortada logo, sağda kişi, tema ve çıkış.
+  Yeni yönetim ekranları gelince buraya eklenir.
+*@
+<header class="ust">
+    <div class="kap ust-ic">
+        <nav class="ust-menu" aria-label="Ana menü">
+            <ul>
+                <li>
+                    <a class="ust-menu-oge" asp-area="Yonetim" asp-controller="PersonelHesaplari" asp-action="Index" aria-current="@(parola ? null : "page")">Personel hesapları</a>
+                </li>
+                <li>
+                    <a class="ust-menu-oge" asp-area="" asp-controller="Parola" asp-action="Degistir" aria-current="@(parola ? "page" : null)">Parola değiştir</a>
+                </li>
+            </ul>
+        </nav>
+
+        <a class="ust-kimlik" asp-area="Yonetim" asp-controller="PersonelHesaplari" asp-action="Index">
+            <img src="~/img/logo-renkli.jpg" alt="Selçuk Üniversitesi" width="44" height="44" asp-append-version="true" />
+            <span>Teknoloji Fakültesi</span>
+        </a>
+
+        <div class="ust-sag">
+            <div class="ust-ogrenci">
+                <span class="ust-ogrenci-ad">@yonetici.AdSoyad</span>
+                <span class="ust-ogrenci-bilgi sayisal">
+                    @yonetici.Rol <span aria-hidden="true">·</span> @yonetici.PersonelNo
+                </span>
+            </div>
+
+            <button type="button" class="ust-simge" data-tema-degistir aria-label="Koyu temaya geç" data-ipucu="Koyu temaya geç">
+                <svg class="ikon-ay" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                <svg class="ikon-gunes" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.6" />
+                    <path d="M12 2.2v2M12 19.8v2M2.2 12h2M19.8 12h2M5.07 5.07l1.42 1.42M17.51 17.51l1.42 1.42M5.07 18.93l1.42-1.42M17.51 6.49l1.42-1.42" />
+                </svg>
+            </button>
+
+            @* Oturumu kapatır (POST + anti-forgery belirteci). *@
+            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="ust-cikis">
+                <button type="submit" class="ust-simge" aria-label="Çıkış yap" data-ipucu="Çıkış yap">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <path d="m16 17 5-5-5-5" />
+                        <path d="M21 12H9" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>

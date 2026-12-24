@@ -1,0 +1,110 @@
+@model DonemlerViewModel
+@{
+    ViewData["Title"] = "Ders muafiyeti başvuruları";
+    var g = Model.Guncel;
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Ders muafiyeti başvuruları</h1>
+            <p class="pnl-alt-baslik">Başvurular dönem seçilerek listelenir. Dönem, başvurunun bölüme geliş tarihine göre belirlenir.</p>
+        </div>
+    </div>
+
+    <div class="pnl-donem-duzen">
+        <section class="pnl-guncel" aria-labelledby="guncel-donem">
+            <p class="pnl-etiket">Güncel dönem</p>
+            <h2 id="guncel-donem">@g.Ad</h2>
+
+            <dl class="pnl-sayilar">
+                <div><dt>Gönderilen başvuru</dt><dd>@g.Toplam</dd></div>
+                <div><dt>Yeni</dt><dd>@g.Yeni</dd></div>
+                <div><dt>İnceleniyor</dt><dd>@g.Inceleniyor</dd></div>
+                <div><dt>Karar hazır</dt><dd>@g.KararHazir</dd></div>
+            </dl>
+
+            @if (g.DonemId is { } donemId)
+            {
+                <ul class="pnl-sure-baglantilari" aria-label="Komisyon süresi">
+                    <li><a asp-controller="Basvurular" asp-action="Index" asp-route-donem="@donemId" asp-route-sure="Yaklasiyor"><span class="sayisal">@g.Yaklasan</span> süresi yaklaşan</a></li>
+                    <li><a asp-controller="Basvurular" asp-action="Index" asp-route-donem="@donemId" asp-route-sure="Gecikti"><span class="sayisal">@g.Geciken</span> geciken</a></li>
+                </ul>
+            }
+            else
+            {
+                <p class="pnl-not">Bu dönemde henüz gönderilmiş başvuru yok.</p>
+            }
+
+            <div class="pnl-dugme-sirasi">
+                @if (g.DonemId is { } listeDonemi)
+                {
+                    <a class="dugme" asp-controller="Basvurular" asp-action="Index" asp-route-donem="@listeDonemi">Başvuru listesini aç</a>
+                }
+                @if (User.IsInRole(Roller.KomisyonUyesi) || User.IsInRole(Roller.KomisyonBaskani))
+                {
+                    <a class="pnl-dugme-ikincil" asp-controller="OgrenciAdinaBasvuru" asp-action="Index">Öğrenci adına başvuru</a>
+                }
+            </div>
+
+            <p class="pnl-not">Durumlar komisyonun iş akışını gösterir; Fakülte Yönetim Kurulu kararı değildir.</p>
+        </section>
+
+        <aside class="pnl-arsiv" aria-labelledby="onceki-donemler">
+            <h2 id="onceki-donemler" class="pnl-etiket">Önceki dönemler</h2>
+
+            @if (Model.Arsiv.Count == 0)
+            {
+                <p class="pnl-not pnl-arsiv-bos">Arşivde dönem yok. Önceki dönemler, akademik yıllara ayrılmış olarak burada listelenir ve yalnızca görüntülenir.</p>
+            }
+            else
+            {
+                <ul class="pnl-arsiv-liste">
+                    @foreach (var yil in Model.Arsiv)
+                    {
+                        <li>
+                            <details>
+                                <summary>@yil.Ad</summary>
+                                <ul>
+                                    @foreach (var d in yil.Donemler)
+                                    {
+                                        <li>
+                                            <a asp-controller="Basvurular" asp-action="Index" asp-route-donem="@d.DonemId">@d.Ad</a>
+                                            <span class="sayisal">@d.Toplam başvuru</span>
+                                        </li>
+                                        @if (d.Yaklasan > 0 || d.Geciken > 0)
+                                        {
+                                            <li>
+                                                <ul class="pnl-sure-baglantilari" aria-label="@d.Ad komisyon süresi">
+                                                    @if (d.Yaklasan > 0)
+                                                    {
+                                                        <li><a asp-controller="Basvurular" asp-action="Index" asp-route-donem="@d.DonemId" asp-route-sure="Yaklasiyor"><span class="sayisal">@d.Yaklasan</span> süresi yaklaşan</a></li>
+                                                    }
+                                                    @if (d.Geciken > 0)
+                                                    {
+                                                        <li><a asp-controller="Basvurular" asp-action="Index" asp-route-donem="@d.DonemId" asp-route-sure="Gecikti"><span class="sayisal">@d.Geciken</span> geciken</a></li>
+                                                    }
+                                                </ul>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </details>
+                        </li>
+                    }
+                </ul>
+            }
+        </aside>
+    </div>
+</section>
+
+@* Sayfa, öğrenci ana sayfasındaki gibi holografik sahneyle biter (yalnızca panelin giriş sayfasında). *@
+<partial name="_FakulteHologrami" />
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yerleske-holo.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/holo.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,152 @@
+@model PersonelHesapEkraniModeli
+@{
+    ViewData["Title"] = "Personel hesapları";
+    var form = Model.Form;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yonetim-hesaplar.css" asp-append-version="true" />
+}
+
+<section class="kap pnl yh" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Personel hesapları</h1>
+            <p class="pnl-alt-baslik">Komisyon üyesi, komisyon başkanı ve bölüm başkanı hesaplarını açın, rollerini değiştirin. Hesapları kapatın veya yeniden açın.</p>
+        </div>
+    </div>
+
+    @if (TempData["Bildirim"] is string bildirim)
+    {
+        <p role="status" class="pnl-islem-basarili">@bildirim</p>
+    }
+    @if (TempData["Hata"] is string hata)
+    {
+        <p role="alert" class="pnl-islem-hata">@hata</p>
+    }
+
+    <div class="yh-yerlesim">
+        <section aria-labelledby="liste-baslik" class="yh-liste">
+            <h2 id="liste-baslik">Hesaplar</h2>
+
+            @if (Model.Satirlar.Count == 0)
+            {
+                <p class="pnl-bos">Personel hesabı yok.</p>
+            }
+            else
+            {
+                <div class="pnl-tablo-kap">
+                    <table class="pnl-tablo yh-tablo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Personel no</th>
+                                <th scope="col">Ad soyad</th>
+                                <th scope="col">Rol</th>
+                                <th scope="col">Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Satirlar)
+                            {
+                                <tr>
+                                    <td class="sayi">@s.KullaniciAdi</td>
+                                    <td>
+                                        @s.AdSoyad
+                                        @if (s.Kendisi)
+                                        {
+                                            <span class="yh-siz">(siz)</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (s.RoluDegistirilebilir)
+                                        {
+                                            <form asp-action="RolDegistir" method="post" class="yh-rol-formu">
+                                                <input type="hidden" name="KullaniciAdi" value="@s.KullaniciAdi" />
+                                                <select name="Rol" aria-label="@s.KullaniciAdi numaralı hesabın yeni rolü">
+                                                    @foreach (var r in Model.Roller)
+                                                    {
+                                                        <option value="@r.Deger" selected="@(r.Deger == s.GecerliRol)">@r.Ad</option>
+                                                    }
+                                                </select>
+                                                <button type="submit" class="pnl-dugme-ikincil" aria-label="Rolü değiştir: @s.KullaniciAdi numaralı hesap">Rolü değiştir</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            @s.RolAdi
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="yh-durum">
+                                            <span class="pnl-durum @(s.Kilitli ? "pnl-durum-yeni" : "")">@s.DurumAdi</span>
+                                            @if (s.DurumuDegistirilebilir)
+                                            {
+                                                if (s.Kilitli)
+                                                {
+                                                    <form asp-action="Ac" method="post" class="yh-durum-formu">
+                                                        <input type="hidden" name="KullaniciAdi" value="@s.KullaniciAdi" />
+                                                        <button type="submit" class="pnl-dugme-ikincil" aria-label="@(s.Kapali ? "Hesabı aç" : "Kilidi kaldır"): @s.KullaniciAdi numaralı hesap">@(s.Kapali ? "Hesabı aç" : "Kilidi kaldır")</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="Kapat" method="post" class="yh-durum-formu">
+                                                        <input type="hidden" name="KullaniciAdi" value="@s.KullaniciAdi" />
+                                                        <button type="submit" class="pnl-dugme-ikincil" aria-label="@s.KullaniciAdi numaralı hesabı kapat">Hesabı kapat</button>
+                                                    </form>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <ul class="pnl-not yh-notlar">
+                <li>Sistem yöneticisi hesapları (kendi hesabınız dahil) ve öğrenci hesapları bu ekrandan değiştirilmez.</li>
+                <li>Komisyonun tek başkanı olur: yeni başkan atandığında önceki başkan komisyon üyesi olur.</li>
+                <li>Rolü değişen kişinin açık oturumu en geç 5 dakika içinde yeni rolü alır.</li>
+                <li>Kilitli durum, art arda hatalı giriş denemesinden sonra konur; belirtilen saatte kendiliğinden kalkar, isterseniz "Kilidi kaldır" ile hemen açılır.</li>
+                <li>Kapalı hesap giriş yapamaz ve parola yenilemeyle açılmaz; yalnızca buradan açılır. Açık oturumu en geç 5 dakika içinde düşer.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="yeni-baslik" class="yh-yeni">
+            <h2 id="yeni-baslik">Yeni personel hesabı</h2>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div role="alert" class="pnl-islem-hata" asp-validation-summary="All"></div>
+            }
+
+            <form asp-action="Olustur" method="post" class="yh-form" autocomplete="off">
+                <label>Personel numarası
+                    <input type="text" name="KullaniciAdi" value="@form.KullaniciAdi" maxlength="@PersonelHesapKurallari.KullaniciAdiEnUzun" required autocomplete="off" inputmode="numeric" />
+                </label>
+                <label>Ad soyad
+                    <input type="text" name="AdSoyad" value="@form.AdSoyad" maxlength="@PersonelHesapKurallari.AdSoyadEnUzun" required autocomplete="off" />
+                </label>
+                <label>Rol
+                    <select name="Rol" required>
+                        <option value="" selected="@(string.IsNullOrEmpty(form.Rol))">Rol seçin</option>
+                        @foreach (var r in Model.Roller)
+                        {
+                            <option value="@r.Deger" selected="@(r.Deger == form.Rol)">@r.Ad</option>
+                        }
+                    </select>
+                </label>
+                <label>İlk parola
+                    <input type="password" name="Parola" required autocomplete="new-password" maxlength="@PersonelHesapKurallari.ParolaEnUzun" aria-describedby="parola-kural" />
+                </label>
+                <label>İlk parola (tekrar)
+                    <input type="password" name="ParolaTekrar" required autocomplete="new-password" maxlength="@PersonelHesapKurallari.ParolaEnUzun" />
+                </label>
+                <p id="parola-kural" class="pnl-not">En az @PersonelHesapKurallari.ParolaEnAz karakter; büyük harf, küçük harf, rakam ve simge içermelidir. Parola ekranda gösterilmez ve iletilere veya işlem kaydına yazılmaz; hesap sahibine güvenli bir yolla iletin.</p>
+                <button type="submit" class="dugme">Hesabı oluştur</button>
+            </form>
+        </section>
+    </div>
+</section>

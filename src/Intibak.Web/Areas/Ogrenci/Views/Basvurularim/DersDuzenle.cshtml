@@ -1,0 +1,32 @@
+@model DersDuzenleViewModel
+@{
+    ViewData["Title"] = "Muafiyet başvurusu · Dersi düzenle";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Muafiyet başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="_BasvuruYan" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <form asp-action="DersDuzenle" asp-route-id="@Model.Yan.Id" asp-route-dersId="@Model.DersId" method="post" novalidate>
+                <h2 class="bsv-adim-baslik">Dersi düzenle</h2>
+                <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+                <span asp-validation-for="Form" class="alan-hata"></span>
+                <partial name="_DersAlanlari" for="Form" view-data='new ViewDataDictionary(ViewData) { ["IcerikBelgeleri"] = Model.IcerikBelgeleri }' />
+                <div class="bsv-alt">
+                    <button type="submit" class="dugme">Kaydet</button>
+                    <a class="ikincil-baglanti" asp-action="Belgeler" asp-route-id="@Model.Yan.Id" asp-fragment="dersler">Derslere dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

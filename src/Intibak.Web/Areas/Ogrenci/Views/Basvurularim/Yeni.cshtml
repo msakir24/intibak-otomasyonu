@@ -1,0 +1,38 @@
+@model YeniBasvuruViewModel
+@{
+    ViewData["Title"] = "Yeni muafiyet başvurusu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Yeni muafiyet başvurusu</h1>
+    </header>
+
+    <div class="bsv-yeni">
+        <ol class="bsv-adim-ozeti">
+            <li>Kayıt bilgileri</li>
+            <li>Belgeler ve dersler</li>
+            <li>Muafiyet talebi</li>
+            <li>Kontrol ve gönder</li>
+        </ol>
+
+        <div class="bsv-yeni-islem">
+            <p>Başvurunuz taslak olarak kaydedilir; kaldığınız yerden sürdürebilirsiniz. Eğitiminiz süresince bir kez başvurabilirsiniz.</p>
+            @if (Model.ProfilDolu)
+            {
+                <form asp-action="Yeni" method="post">
+                    <button type="submit" class="dugme">Taslağı oluştur</button>
+                </form>
+            }
+            else
+            {
+                <p class="bsv-uyari" role="status">Kayıt şekliniz ve öğretim türünüz profilden alındığı için önce profilinizi doldurun.</p>
+                <a class="dugme" asp-controller="Profilim" asp-action="Index">Profilime git</a>
+            }
+        </div>
+    </div>
+</section>

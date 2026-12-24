@@ -1,0 +1,123 @@
+@model BasvuruListesiViewModel
+@using Intibak.Web.Services.Panel
+@{
+    ViewData["Title"] = $"{Model.DonemAdi} başvuruları";
+    var suzgecli = Model.Ara is not null || Model.Durum is not null || Model.Sure is not null;
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-controller="AnaSayfa" asp-action="Index">← Dönemler</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">@Model.DonemAdi</h1>
+            <p class="pnl-alt-baslik">Ders muafiyeti · <span class="sayisal">@Model.Toplam</span> gönderilmiş başvuru</p>
+        </div>
+    </div>
+
+    @if (Model.Arsiv)
+    {
+        <p class="pnl-not">Arşiv dönemi. Başvurular yalnızca görüntülenebilir.</p>
+    }
+
+    <div class="pnl-dugme-sirasi">
+        <a class="pnl-dugme-ikincil" asp-controller="Yazilar" asp-action="Index" asp-route-donem="@Model.DonemId">Gelen ve üst yazılar</a>
+        @if (!Model.Arsiv && (User.IsInRole(Roller.KomisyonUyesi) || User.IsInRole(Roller.KomisyonBaskani)))
+        {
+            <a class="pnl-dugme-ikincil" asp-controller="OgrenciAdinaBasvuru" asp-action="Index">Öğrenci adına başvuru</a>
+        }
+    </div>
+    @if (TempData["OgrenciAdinaBasvuruBildirimi"] is string bildirim)
+    {
+        <p role="status">@bildirim</p>
+    }
+
+    @* Süzgeç GET ile çalışır; hiçbir veri değiştirmez. *@
+    <form class="pnl-suzgec" method="get" role="search" asp-action="Index">
+        <input type="hidden" name="donem" value="@Model.DonemId" />
+        <label class="pnl-alan">Ara
+            <input type="search" name="ara" value="@Model.Ara" placeholder="Ad soyad, öğrenci no, başvuru no veya yazı sayısı" maxlength="100" />
+        </label>
+        <label class="pnl-alan">Durum
+            <select name="durum">
+                <option value="">Tümü</option>
+                @foreach (var d in Model.Durumlar)
+                {
+                    <option value="@d.Deger" selected="@(Model.Durum == d.Deger)">@d.Ad</option>
+                }
+            </select>
+        </label>
+        <label class="pnl-alan">Süre
+            <select name="sure">
+                <option value="">Tümü</option>
+                <option value="Yaklasiyor" selected="@(Model.Sure == BasvuruSureDurumu.Yaklasiyor)">Süresi yaklaşan</option>
+                <option value="Gecikti" selected="@(Model.Sure == BasvuruSureDurumu.Gecikti)">Geciken</option>
+            </select>
+        </label>
+        <button type="submit" class="pnl-dugme-ikincil">Listele</button>
+        @if (suzgecli)
+        {
+            <a class="pnl-temizle" asp-action="Index" asp-route-donem="@Model.DonemId">Süzgeci temizle</a>
+        }
+    </form>
+
+    @if (Model.Satirlar.Count == 0)
+    {
+        <p class="pnl-bos">@(Model.Toplam == 0 ? "Bu dönemde gönderilmiş başvuru yok." : "Süzgeçlere uyan başvuru yok.")</p>
+    }
+    else
+    {
+        <div class="pnl-tablo-kap">
+            <table class="pnl-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Başvuru no</th>
+                        <th scope="col">Öğrenci no</th>
+                        <th scope="col">Ad soyad</th>
+                        <th scope="col">Geldiği üniversite</th>
+                        <th scope="col">Gönderildi</th>
+                        <th scope="col">Durum</th>
+                        <th scope="col">Komisyon süresi</th>
+                    </tr>
+                </thead>
+
+                    @foreach (var grup in Model.Satirlar.GroupBy(s => new { s.YaziSayisi, s.YaziTarihi }))
+                    {
+                    <tbody>
+                        <tr><th colspan="7" scope="rowgroup">@(grup.Key.YaziSayisi == null ? "Bireysel başvurular" : $"{grup.Key.YaziTarihi:dd.MM.yyyy} · {grup.Key.YaziSayisi}") · @grup.Count() başvuru</th></tr>
+                        @foreach (var s in grup)
+                        {
+                            <tr>
+                                <td class="sayi"><a asp-action="Ayrinti" asp-route-id="@s.Id">@s.BasvuruNo</a></td>
+                                <td class="sayi">@s.OgrenciNo</td>
+                                <td>@s.AdSoyad</td>
+                                <td>@s.GeldigiUniversite</td>
+                                <td class="sayi">@(s.GonderilmeZamani is { } gonderilme ? Intibak.Web.Services.TurkiyeZamani.Tarih(gonderilme) : "—")</td>
+                                <td><span class="pnl-durum @s.DurumSinifi">@s.Durum</span></td>
+                                <td>
+                                    @if (s.Sure is { } sure)
+                                    {
+                                        <partial name="_BasvuruSuresi" model="sure" />
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    }
+            </table>
+        </div>
+    }
+
+    <div class="pnl-tablo-alti">
+        <p class="pnl-not"><span class="sayisal">@Model.Satirlar.Count</span> başvuru gösteriliyor. Taslak başvurular listelenmez.</p>
+        @if (Model.Satirlar.Count > 0)
+        {
+            <a asp-action="Csv" asp-route-donem="@Model.DonemId" asp-route-ara="@Model.Ara" asp-route-durum="@Model.Durum" asp-route-sure="@Model.Sure">Listeyi CSV olarak indir</a>
+            <a asp-action="Excel" asp-route-donem="@Model.DonemId" asp-route-ara="@Model.Ara" asp-route-durum="@Model.Durum" asp-route-sure="@Model.Sure">Listeyi Excel olarak indir</a>
+        }
+        <p class="pnl-not">Durumlar iş akışını gösterir; Fakülte Yönetim Kurulu kararı değildir.</p>
+    </div>
+</section>

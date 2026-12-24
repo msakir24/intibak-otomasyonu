@@ -1,0 +1,449 @@
+/*
+  Müfredat: solda yarıyıllar arasında gezinme (3 sütun, yapışkan), sağda yarıyıl tabloları (9 sütun). Kart yok;
+  yarıyıllar başlık, ince ayraç ve boşlukla ayrılır. Seçmeli havuzlar yerel <details> ile açılır. Renkler tokens.css'ten.
+*/
+
+.mfr {
+    padding-top: var(--b-7);
+    padding-bottom: var(--b-8);
+}
+
+.mfr-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--b-4) var(--b-6);
+    padding-bottom: var(--b-5);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.mfr-ust h1 {
+    font-size: var(--yazi-2xl);
+}
+
+.mfr-program {
+    margin-top: var(--b-2);
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+.mfr-ders .mfr-program {
+    margin: 0 0 var(--b-2);
+}
+
+.mfr-ozet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--b-6);
+    margin: 0;
+}
+
+.mfr-ozet dt {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.mfr-ozet dd {
+    margin: var(--b-1) 0 0;
+    font-family: var(--font-baslik);
+    font-size: var(--yazi-xl);
+    line-height: 1;
+}
+
+.mfr-notlar {
+    display: grid;
+    gap: var(--b-2);
+    max-width: 90ch;
+    padding-top: var(--b-4);
+}
+
+.mfr-not,
+.mfr-ikincil {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+/* Bilgi amaçlı uyarı: okunmamış iletideki gibi küçük sarı nokta; metin rengi sarı değil */
+.mfr-uyari {
+    font-size: var(--yazi-s);
+    font-weight: 500;
+    color: var(--metin);
+}
+
+.mfr-uyari::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--b-2);
+    border-radius: 50%;
+    background: var(--sari);
+    vertical-align: 0.1em;
+}
+
+.mfr-bos {
+    padding-top: var(--b-6);
+}
+
+/* ---- Düzen ---- */
+
+.mfr-duzen {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.mfr-gezinti {
+    grid-column: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--ust-yukseklik) + var(--b-5));
+}
+
+.mfr-gezinti ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mfr-gezinti a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--b-2);
+    padding: var(--b-2) 0 var(--b-2) var(--b-3);
+    border-left: 2px solid var(--ayrac);
+    color: var(--metin);
+    font-size: var(--yazi-s);
+    text-decoration: none;
+}
+
+.mfr-gezinti a span + span {
+    color: var(--metin-2);
+}
+
+.mfr-gezinti a:hover {
+    border-left-color: var(--lacivert);
+    background: var(--zemin-2);
+}
+
+.mfr-yariyillar {
+    grid-column: 3 / -1;
+}
+
+.mfr-yariyil {
+    scroll-margin-top: calc(var(--ust-yukseklik) + var(--b-4));
+}
+
+.mfr-yariyil + .mfr-yariyil {
+    margin-top: var(--b-7);
+}
+
+.mfr-yariyil-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b-2) var(--b-4);
+}
+
+.mfr-yariyil-ust h2 {
+    font-size: var(--yazi-xl);
+}
+
+.mfr-yariyil-ust p {
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+/* ---- Tablo ---- */
+
+.mfr-tablo {
+    width: 100%;
+    margin-top: var(--b-3);
+    border-collapse: collapse;
+    font-size: var(--yazi-ms);
+}
+
+.mfr-tablo th {
+    padding: var(--b-2) var(--b-3) var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--metin-2);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--metin-2);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.mfr-tablo td {
+    padding: var(--b-2) var(--b-3) var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    vertical-align: baseline;
+}
+
+.mfr-tablo td:first-child {
+    white-space: nowrap;
+}
+
+.mfr-tablo .mfr-sayi {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mfr-tablo abbr {
+    text-decoration: none;
+    cursor: help;
+}
+
+.mfr-tablo tfoot th,
+.mfr-tablo tfoot td {
+    border-bottom: 0;
+    padding-top: var(--b-3);
+    color: var(--metin);
+    font-weight: 600;
+}
+
+.mfr-yuva td {
+    background: var(--zemin-2);
+}
+
+.mfr-yuva td:first-child {
+    padding-left: var(--b-2);
+    color: var(--metin-2);
+}
+
+.mfr-ikincil {
+    margin-left: var(--b-2);
+    font-weight: 400;
+}
+
+/* Tür: kapsül değil, küçük kare işaret + metin */
+.mfr-tur {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--b-2);
+    white-space: nowrap;
+}
+
+.mfr-tur::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--ayrac);
+}
+
+.mfr-tur-zorunlu::before {
+    background: var(--lacivert);
+}
+
+.mfr-tur-ortak::before {
+    background: var(--metin-2);
+}
+
+.mfr-tur-secmeli::before {
+    background: var(--sari);
+}
+
+.mfr-icerik-yok {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+    white-space: nowrap;
+}
+
+/* ---- Seçmeli havuz ---- */
+
+.mfr-havuz {
+    margin-top: var(--b-4);
+    border-top: var(--cizgi) solid var(--ayrac);
+    scroll-margin-top: calc(var(--ust-yukseklik) + var(--b-4));
+}
+
+.mfr-havuz summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--b-1) var(--b-3);
+    padding: var(--b-3) 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.mfr-havuz summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Açılır/kapanır oku metin karakteriyle; ayrı simge seti eklenmez */
+.mfr-havuz summary::before {
+    content: "▸";
+    width: 1ch;
+    color: var(--metin-2);
+}
+
+.mfr-havuz[open] summary::before {
+    content: "▾";
+}
+
+.mfr-havuz summary:hover .mfr-havuz-ad {
+    color: var(--lacivert);
+}
+
+.mfr-havuz-ad {
+    font-weight: 600;
+}
+
+.mfr-havuz .mfr-ikincil {
+    margin-left: 0;
+}
+
+.mfr-havuz .mfr-tablo {
+    margin-top: 0;
+    margin-bottom: var(--b-3);
+}
+
+/* ---- Ders sayfası ---- */
+
+.mfr-ders-duzen {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.mfr-bilgi {
+    grid-column: 1 / span 4;
+    margin: 0;
+}
+
+.mfr-bilgi > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--b-4);
+    padding: var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    font-size: var(--yazi-s);
+}
+
+.mfr-bilgi dt {
+    color: var(--metin-2);
+}
+
+.mfr-bilgi dd {
+    margin: 0;
+    text-align: right;
+}
+
+.mfr-icerik {
+    grid-column: 6 / span 7;
+}
+
+.mfr-icerik h2 {
+    font-family: var(--font-govde);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--metin-2);
+}
+
+.mfr-icerik > * + * {
+    margin-top: var(--b-3);
+}
+
+.mfr-icerik-metni {
+    max-width: 75ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* ---- Dar ekran ---- */
+
+@media (max-width: 1040px) {
+    .mfr-gezinti,
+    .mfr-yariyillar,
+    .mfr-bilgi,
+    .mfr-icerik {
+        grid-column: 1 / -1;
+    }
+
+    /* Gezinme yatay ve kaydırılabilir olur; yapışkan değildir */
+    .mfr-gezinti {
+        position: static;
+        margin-bottom: var(--b-5);
+        overflow-x: auto;
+    }
+
+    .mfr-gezinti ol {
+        display: flex;
+        gap: var(--b-1);
+    }
+
+    .mfr-gezinti a {
+        flex-direction: column;
+        gap: 0;
+        padding: var(--b-2) var(--b-3);
+        border-left: 0;
+        border-bottom: 2px solid var(--ayrac);
+        white-space: nowrap;
+    }
+
+    .mfr-gezinti a:hover {
+        border-bottom-color: var(--lacivert);
+    }
+
+    .mfr-icerik {
+        margin-top: var(--b-6);
+    }
+}
+
+@media (max-width: 700px) {
+    .mfr-ozet {
+        gap: var(--b-4);
+    }
+
+    .mfr-tablo thead {
+        display: none;
+    }
+
+    .mfr-tablo tr,
+    .mfr-tablo td,
+    .mfr-tablo th {
+        display: block;
+    }
+
+    .mfr-tablo tr {
+        padding: var(--b-2) 0;
+        border-bottom: var(--cizgi) solid var(--ayrac);
+    }
+
+    .mfr-tablo td,
+    .mfr-tablo tfoot th {
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .mfr-tablo .mfr-sayi {
+        display: inline-block;
+        margin-right: var(--b-3);
+        text-align: left;
+    }
+
+    /* Satır içi sayılar etiketleriyle okunur (ör. "Kredi 3,5") */
+    .mfr-tablo td.mfr-sayi:not(:empty)::before {
+        content: attr(data-etiket) " ";
+        color: var(--metin-2);
+    }
+
+    .mfr-tablo td.mfr-sayi:empty {
+        display: none;
+    }
+
+    .mfr-yuva td {
+        background: none;
+    }
+
+    .mfr-yuva td:first-child {
+        display: none;
+    }
+}

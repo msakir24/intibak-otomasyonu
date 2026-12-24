@@ -1,0 +1,89 @@
+@using Intibak.Web.Services.YazOkulu
+@model YazDerslerViewModel
+@{
+    ViewData["Title"] = "Yaz okulu başvurusu · Dersler";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Yaz okulu başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        <partial name="_Iletiler" />
+        @if (Model.DonemEngeli is { } donemEngeli)
+        {
+            <p class="bsv-uyari" role="status">@donemEngeli</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="~/Areas/Ogrenci/Views/Basvurularim/_BasvuruYan.cshtml" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <h2 class="bsv-adim-baslik">2. Almak istenen dersler</h2>
+            <ul class="bsv-gerekli">
+                <li>@YazOkuluMetinleri.TalepBilgisi</li>
+                <li>@YazOkuluMetinleri.CcBilgisi</li>
+                <li>@YazOkuluMetinleri.OnceSelcukBilgisi</li>
+                <li>@YazOkuluMetinleri.TekrarBilgisi</li>
+            </ul>
+
+            <div class="yzo-sayi">
+                <p><span class="sayisal">@Model.Kartlar.Count</span> / <span class="sayisal">@Model.DersSiniri</span> ders seçildi</p>
+                @if (Model.DonemEngeli is not null)
+                {
+                    @* Salt okunur: ders eklenemez, açıklama sayfanın üstündedir. *@
+                }
+                else if (Model.KartEklenebilir)
+                {
+                    <a class="dugme" asp-action="Kart" asp-route-id="@Model.Yan.Id">Ders ekle</a>
+                }
+                else
+                {
+                    <p class="bsv-not">Ders sınırına ulaştınız; yeni ders için önce bir dersi çıkarın.</p>
+                }
+            </div>
+
+            @foreach (var k in Model.Kartlar)
+            {
+                <article class="yzo-kart" aria-labelledby="kart-@k.Id">
+                    <div class="yzo-kart-ust">
+                        <h3 id="kart-@k.Id">@k.DersKodu @k.DersAdi</h3>
+                        @if (Model.DonemEngeli is null)
+                        {
+                            <div class="yzo-kart-islem">
+                                <a class="metin-baglanti" asp-action="Kart" asp-route-id="@Model.Yan.Id" asp-route-kartId="@k.Id" aria-label="Düzenle: @k.DersKodu dersi">Düzenle</a>
+                                <form asp-action="KartSil" asp-route-id="@Model.Yan.Id" asp-route-kartId="@k.Id" method="post" class="bsv-satir-sil">
+                                    <button type="submit" class="bsv-metin-dugme" aria-label="@k.DersKodu dersini çıkar">Çıkar</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                    <partial name="_YazKart" model="k" />
+                </article>
+            }
+
+            @if (Model.Kartlar.Count > 0)
+            {
+                <h2 class="bsv-bolum">Başvurunun tamamı</h2>
+                <partial name="_YazKontroller" model="Model.GenelKontroller" />
+                <p class="bsv-not bsv-bos-not">Ön kontroller bilgi amaçlıdır; onay veya ret değildir ve başvuruyu göndermenizi engellemez.</p>
+            }
+
+            <h2 class="bsv-bolum" id="icerikler">Ders içerikleri</h2>
+            @if (Model.DonemEngeli is null)
+            {
+                <p class="bsv-not bsv-bos-not">Karşı dersin içeriğini belge olarak yükleyip dersin formunda seçebilir veya bağlantısını yazabilirsiniz.</p>
+            }
+            <partial name="_Belgeler" model="Model.Icerikler" />
+
+            <div class="bsv-alt">
+                <a class="ikincil-baglanti" asp-action="Gonder" asp-route-id="@Model.Yan.Id">3. adım: Kontrol ve gönder</a>
+            </div>
+        </div>
+    </div>
+</section>

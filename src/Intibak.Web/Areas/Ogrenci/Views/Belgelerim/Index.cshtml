@@ -1,0 +1,52 @@
+@using Intibak.Web.Services.Belgeler
+@inject Microsoft.Extensions.Configuration.IConfiguration Yapilandirma
+@inject IBelgeKontrolu BelgeKontrolu
+@model BelgelerimViewModel
+@{
+    ViewData["Title"] = "Belgelerim";
+    var otomatikKontrol = BelgeKontrolAyarlari.EtkinMi(Yapilandirma, BelgeKontrolu);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust"><h1 id="sayfa-baslik">Belgelerim</h1></header>
+    @if (Model.BasvuruId is not { } basvuruId)
+    {
+        <div class="bsv-bos">
+            <p>Henüz muafiyet başvurunuz ve yüklenmiş belgeniz yok.</p>
+            <a class="dugme" asp-controller="Basvurularim" asp-action="Yeni">Başvuru yap</a>
+        </div>
+    }
+    else
+    {
+        <p class="bsv-not">Başvuru no: <span class="sayisal">@Model.BasvuruNo</span></p>
+        @if (Model.Belgeler.Count == 0)
+        {
+            <p class="bsv-not">Bu başvuruya henüz belge yüklenmedi.</p>
+        }
+        else
+        {
+            <table class="bsv-tablo">
+                <thead><tr><th scope="col">Belge</th><th scope="col">Tür</th>@if (otomatikKontrol) { <th scope="col">Kontrol</th> }<th scope="col">Yükleme tarihi</th><th scope="col"><span class="gorunmez">İşlem</span></th></tr></thead>
+                <tbody>
+                    @foreach (var belge in Model.Belgeler)
+                    {
+                        <tr>
+                            <td class="bsv-dosya-adi">@belge.Ad</td>
+                            <td><span class="bsv-belge-etiketi">Tür: </span>@belge.Tur</td>
+                            @if (otomatikKontrol) { <td><span class="bsv-belge-etiketi">Kontrol: </span>@belge.Kontrol</td> }
+                            <td><span class="bsv-belge-etiketi">Yükleme tarihi: </span><span class="sayisal">@belge.YuklenmeTarihi.ToString("dd.MM.yyyy")</span></td>
+                            <td><a class="metin-baglanti" asp-controller="Basvurularim" asp-action="Belge"
+                                   asp-route-id="@basvuruId" asp-route-belgeId="@belge.Id" aria-label="İndir: @belge.Ad">İndir</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        <p class="bsv-not"><a class="metin-baglanti" asp-controller="Basvurularim" asp-action="DilekcePdf"
+                          asp-route-id="@basvuruId">@(Model.Taslak ? "Dilekçe taslağını önizle (PDF)" : "Dilekçeyi indir (PDF)")</a></p>
+    }
+</section>

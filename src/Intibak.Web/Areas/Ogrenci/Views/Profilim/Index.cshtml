@@ -1,0 +1,103 @@
+@using Intibak.Web.Domain
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    var kaydedildi = TempData["ProfilKaydedildi"] is true;
+    var kilitli = !Model.Duzenlenebilir;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/profilim.css" asp-append-version="true" />
+}
+
+<section class="kap profil" aria-labelledby="sayfa-baslik">
+    <header class="profil-ust">
+        <h1 id="sayfa-baslik">Profilim</h1>
+        @if (kaydedildi)
+        {
+            <p class="profil-durum" role="status">Profiliniz kaydedildi.</p>
+        }
+        else if (!Model.Dolduruldu)
+        {
+            <p class="profil-durum profil-durum-eksik" role="status">Profiliniz henüz doldurulmadı. Başvuru yapmadan önce doldurun.</p>
+        }
+    </header>
+
+    <div class="profil-duzen">
+        <div class="profil-kayit">
+            <h2>Öğrenci kaydı</h2>
+            <dl>
+                <div>
+                    <dt>Öğrenci numarası</dt>
+                    <dd class="sayisal">@Model.OgrenciNo</dd>
+                </div>
+                <div>
+                    <dt>Ad soyad</dt>
+                    <dd>@Model.AdSoyad</dd>
+                </div>
+                <div>
+                    <dt>Kurumsal e-posta</dt>
+                    <dd>@(Model.KurumsalEposta ?? "Kayıtlı değil")</dd>
+                </div>
+            </dl>
+            <p class="profil-not">Bu bilgiler öğrenci kaydınızdan gelir; buradan değiştirilemez.</p>
+        </div>
+
+        <form asp-action="Index" method="post" class="profil-formu" novalidate>
+            <h2>Sizin girdiğiniz bilgiler</h2>
+            <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+
+            <fieldset disabled="@kilitli">
+                <div class="alan">
+                    <label asp-for="Form.CepTelefonu"></label>
+                    <input asp-for="Form.CepTelefonu" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="05XX XXX XX XX" />
+                    <span asp-validation-for="Form.CepTelefonu" class="alan-hata"></span>
+                </div>
+
+                <div class="alan">
+                    <label asp-for="Form.GirisYili"></label>
+                    <input asp-for="Form.GirisYili" type="text" inputmode="numeric" maxlength="4" class="sayisal" />
+                    <span asp-validation-for="Form.GirisYili" class="alan-hata"></span>
+                </div>
+
+                <div class="alan">
+                    <label asp-for="Form.GirisTuru"></label>
+                    <select asp-for="Form.GirisTuru">
+                        <option value="">Seçin</option>
+                        @foreach (var (deger, ad) in OgrenciProfiliKurallari.GirisTurleri)
+                        {
+                            <option value="@((byte)deger)" selected="@(Model.Form.GirisTuru == deger)">@ad</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.GirisTuru" class="alan-hata"></span>
+                </div>
+
+                <div class="alan">
+                    <label asp-for="Form.OgretimTuru"></label>
+                    <select asp-for="Form.OgretimTuru">
+                        @foreach (var (deger, ad) in OgrenciProfiliKurallari.OgretimTurleri)
+                        {
+                            <option value="@((byte)deger)" selected="@(Model.Form.OgretimTuru == deger)">@ad</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.OgretimTuru" class="alan-hata"></span>
+                </div>
+            </fieldset>
+
+            <div class="profil-alt">
+                @if (kilitli)
+                {
+                    <p class="profil-not">Gönderilmiş başvurunuz olduğu için profil değiştirilemez.</p>
+                }
+                else
+                {
+                    <button type="submit" class="dugme">Kaydet</button>
+                }
+                @if (Model.GuncellenmeZamani is { } zaman)
+                {
+                    <p class="profil-not">Son kayıt: <time class="sayisal" datetime="@zaman.ToString("O")">@TurkiyeZamani.Yerel(zaman).ToString("dd.MM.yyyy HH:mm")</time></p>
+                }
+            </div>
+        </form>
+    </div>
+</section>

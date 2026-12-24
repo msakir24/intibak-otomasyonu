@@ -1,0 +1,268 @@
+/*
+  Giriş ekranı — kullanıcının mevcut tasarımı (proje notları §6).
+  Ölçüler giris_ekrani.jpg referansından (1440×768 görünüm) çıkarıldı. Onaysız değiştirilmez.
+  Panel ve köşe yarıçapları genel tasarım kurallarının bilinçli istisnasıdır.
+*/
+
+.giris-sayfasi {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #2B2D2E;
+    color: #FFFFFF;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.giris-arka-plan {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.giris-arka-plan::before {
+    content: "";
+    position: absolute;
+    inset: -24px; /* bulanıklığın kenarda açık şerit bırakmaması için */
+    background: url("../../img/kampus.jpg") center / cover no-repeat;
+    filter: blur(6px) brightness(0.88);
+}
+
+.giris-alani {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 89px var(--b-4) var(--b-6);
+}
+
+.giris-paneli {
+    width: 100%;
+    max-width: 497px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 39px 35px 34px;
+    background: rgba(48, 49, 47, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+}
+
+.giris-logo {
+    width: 135px;
+    height: 135px;
+    flex: none;
+}
+
+/* logo.jpg kare ve beyaz zeminli; mührün dış halkası görselin kenarlarına değiyor.
+   Daire kırpması yalnızca halkanın dışındaki beyaz köşeleri gizler, logonun kendisine dokunmaz. */
+.giris-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.giris-baslik {
+    margin-top: 14px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.giris-alt-baslik {
+    margin-top: 5px;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    text-align: center;
+}
+
+.giris-formu {
+    width: 100%;
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+}
+
+.giris-alan {
+    display: flex;
+    flex-direction: column;
+}
+
+.giris-alan + .giris-alan {
+    margin-top: 19px;
+}
+
+.giris-alan label {
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.giris-alan input {
+    height: 40px;
+    padding: 0 11px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 15px;
+}
+
+.giris-alan input::placeholder {
+    color: rgba(255, 255, 255, 0.62);
+    opacity: 1;
+}
+
+.giris-alan input:focus-visible {
+    outline: 2px solid var(--kurum-sari);
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.giris-alan input.input-validation-error {
+    border-color: #F4A39A;
+}
+
+.giris-alan-hata {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #F8C2BB;
+}
+
+.giris-alan-hata:empty {
+    display: none;
+}
+
+.giris-hata-ozeti ul {
+    margin: 0 0 20px;
+    padding: 10px 12px;
+    list-style: none;
+    font-size: 14px;
+    color: #FFFFFF;
+    border-left: 3px solid var(--kurum-sari);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.giris-hata-ozeti.validation-summary-valid {
+    display: none;
+}
+
+.giris-dugme {
+    margin-top: 30px;
+    height: 47px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--kurum-lacivert);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--gecis-kisa);
+}
+
+.giris-dugme:hover {
+    background: var(--kurum-lacivert-koyu);
+}
+
+.giris-dugme:focus-visible {
+    outline: 2px solid var(--kurum-sari);
+    outline-offset: 2px;
+}
+
+.giris-baglanti {
+    margin-top: 16px;
+    font-size: 15px;
+    color: #FFFFFF;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.giris-baglanti:hover {
+    color: #FFFFFF;
+    text-decoration-thickness: 2px;
+}
+
+.giris-bilgi {
+    margin-top: 36px;
+    font-size: 15px;
+    text-align: center;
+    max-width: 34ch;
+}
+
+.giris-alt-bilgi {
+    padding: 0 var(--b-4) 18px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/*
+  Telefon (≤600 px). Masaüstü görünüm (referans: giris_ekrani.jpg) değişmez; yalnızca küçük ekranda sayfa sabit durur:
+  - Panel ve boşluklar, adres çubuğu açıkken bile tek ekrana sığacak kadar sıkılaşır (logo, yazılar ve renkler aynı).
+  - Yükseklikler adres çubuğuyla değişmeyen ölçülere bağlanır: sayfa en küçük ekran boyuna (svh), arka plan en büyüğüne
+    (lvh) göre; çubuk gizlenip açıldıkça arka plan ve panel yeniden boyutlanıp oynamaz.
+  - Sayfanın kenarından esneme (lastik bant) kapatılır.
+*/
+@media (max-width: 600px) {
+    html:has(.giris-sayfasi),
+    .giris-sayfasi {
+        overscroll-behavior: none;
+    }
+
+    .giris-sayfasi {
+        min-height: 100svh;
+    }
+
+    .giris-arka-plan {
+        inset: 0 0 auto 0;
+        height: 100lvh;
+    }
+
+    .giris-alani {
+        padding: clamp(16px, 4svh, 40px) var(--b-4) var(--b-4);
+    }
+
+    .giris-paneli {
+        padding: 26px 22px 24px;
+    }
+
+    .giris-logo {
+        width: 104px;
+        height: 104px;
+    }
+
+    .giris-baslik {
+        margin-top: 12px;
+        font-size: 20px;
+    }
+
+    .giris-formu {
+        margin-top: 24px;
+    }
+
+    .giris-alan + .giris-alan {
+        margin-top: 14px;
+    }
+
+    .giris-alan label {
+        margin-bottom: 6px;
+    }
+
+    .giris-dugme {
+        margin-top: 22px;
+    }
+
+    .giris-baglanti {
+        margin-top: 14px;
+    }
+
+    .giris-alt-bilgi {
+        padding-bottom: 14px;
+        font-size: 13px;
+    }
+}

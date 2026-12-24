@@ -1,0 +1,42 @@
+@model GirisViewModel
+@{
+    ViewData["Title"] = "Giriş";
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="giris-baslik">
+    @* Orijinal logo (Görseller/logo.jpg). Dosya değiştirilmez; yalnızca dairenin dışındaki beyaz köşeler CSS ile kırpılır. *@
+    <div class="giris-logo">
+        <img src="~/img/logo-renkli.jpg" alt="Selçuk Üniversitesi logosu" width="135" height="135" asp-append-version="true" />
+    </div>
+
+    <h1 id="giris-baslik" class="giris-baslik">Selçuk Üniversitesi</h1>
+    <p class="giris-alt-baslik">İntibak Otomasyonu</p>
+
+    <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="giris-formu" novalidate>
+        <div asp-validation-summary="ModelOnly" class="giris-hata-ozeti" role="alert"></div>
+
+        <div class="giris-alan">
+            <label asp-for="KullaniciNo"></label>
+            <input asp-for="KullaniciNo" inputmode="numeric" autocomplete="username"
+                   placeholder="Örn: 231201001&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Örn: 10001" />
+            <span asp-validation-for="KullaniciNo" class="giris-alan-hata"></span>
+        </div>
+
+        <div class="giris-alan">
+            <label asp-for="Sifre"></label>
+            <input asp-for="Sifre" autocomplete="current-password" placeholder="******" />
+            <span asp-validation-for="Sifre" class="giris-alan-hata"></span>
+        </div>
+
+        <button type="submit" class="giris-dugme">Giriş Yap</button>
+    </form>
+
+    <a asp-action="SifremiUnuttum" class="giris-baglanti">Şifremi Unuttum</a>
+    <a asp-controller="OgrenciKayit" asp-action="Index" class="giris-baglanti">Öğrenci hesabı oluştur</a>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,69 @@
+@using Intibak.Web.Services.Belgeler
+@inject Microsoft.Extensions.Configuration.IConfiguration Yapilandirma
+@inject IBelgeKontrolu BelgeKontrolu
+@model YazBelgeAlani
+@{
+    var otomatikKontrol = BelgeKontrolAyarlari.EtkinMi(Yapilandirma, BelgeKontrolu);
+
+    static string Boyut(long bayt) => bayt >= 1024 * 1024
+        ? $"{bayt / (1024d * 1024):0.0} MB"
+        : $"{Math.Max(1, bayt / 1024)} KB";
+}
+@if (Model.Belgeler.Count == 0)
+{
+    <p class="bsv-not bsv-bos-not">@Model.BosMetni</p>
+}
+else
+{
+    <table class="bsv-tablo">
+        <thead>
+            <tr>
+                <th scope="col">Dosya</th>
+                <th scope="col">Boyut</th>
+                <th scope="col">Yüklenme</th>
+                @if (otomatikKontrol) { <th scope="col">Kontrol</th> }
+                <th scope="col"><span class="gorunmez">İşlemler</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Belgeler)
+            {
+                <tr>
+                    <td class="bsv-dosya-adi">@b.Ad</td>
+                    <td class="sayisal">@Boyut(b.Boyut)</td>
+                    <td class="sayisal">@TurkiyeZamani.Yerel(b.YuklenmeZamani).ToString("dd.MM.yyyy HH:mm")</td>
+                    @if (otomatikKontrol) { <td class="bsv-kontrol">@b.Kontrol</td> }
+                    <td class="bsv-islem">
+                        <a class="metin-baglanti" asp-action="Belge" asp-route-id="@Model.BasvuruId" asp-route-belgeId="@b.Id" aria-label="İndir: @b.Ad">İndir</a>
+                        @if (!Model.SaltOkunur)
+                        {
+                            <form asp-action="BelgeSil" asp-route-id="@Model.BasvuruId" asp-route-belgeId="@b.Id" method="post" class="bsv-satir-sil">
+                                <button type="submit" class="bsv-metin-dugme" aria-label="@b.Ad belgesini sil">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (Model.SaltOkunur)
+{
+    @* Açıklama sayfanın üstündedir. *@
+}
+else if (Model.YeniEklenebilir)
+{
+    <form asp-action="BelgeYukle" asp-route-id="@Model.BasvuruId" method="post" enctype="multipart/form-data" class="bsv-yukle yzo-yukle">
+        <input type="hidden" name="tur" value="@((byte)Model.Tur)" />
+        <div class="alan">
+            <label for="belge-dosya">@Model.Etiket</label>
+            <input id="belge-dosya" name="dosya" type="file" accept=".pdf,application/pdf" required />
+        </div>
+        <button type="submit" class="dugme">Yükle</button>
+    </form>
+}
+else
+{
+    <p class="bsv-not bsv-bos-not">Bir başvuruya en fazla @BelgeKurallari.EnFazlaBelgeSayisi belge yüklenebilir. Yeni belge için önce bir belgeyi silin.</p>
+}

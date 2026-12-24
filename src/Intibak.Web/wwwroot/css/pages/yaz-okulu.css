@@ -1,0 +1,515 @@
+/*
+  Yaz okulu başvurusu (öğrenci ve komisyon ekranları). Sayfa düzeni basvuru.css / panel.css'ten gelir; burada yalnızca ders
+  kartlarının içi, ön kontroller ve form grupları var. "Kart" yönergedeki addır: kutu değil, ince ayraçla ayrılan bölüm.
+*/
+
+/* ---- Ders kartı ---- */
+
+.yzo-kart {
+    margin-top: var(--b-5);
+    padding-top: var(--b-5);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.yzo-kart-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b-2) var(--b-5);
+}
+
+.yzo-kart > h3,
+.yzo-kart-ust h3 {
+    font-size: var(--yazi-l);
+    overflow-wrap: anywhere;
+}
+
+.yzo-kart-islem {
+    display: flex;
+    align-items: baseline;
+    gap: var(--b-4);
+    font-size: var(--yazi-s);
+}
+
+.yzo-tablo-kap {
+    margin-top: var(--b-3);
+    overflow-x: auto;
+}
+
+.yzo-tablo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--yazi-ms);
+}
+
+.yzo-tablo th,
+.yzo-tablo td {
+    padding: var(--b-2) var(--b-4) var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    text-align: left;
+    vertical-align: baseline;
+}
+
+.yzo-tablo th {
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--metin-2);
+    white-space: nowrap;
+}
+
+.yzo-tablo td:nth-child(2) {
+    min-width: 18ch;
+}
+
+.yzo-bilgi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--b-6);
+    margin: var(--b-3) 0 0;
+    font-size: var(--yazi-s);
+}
+
+.yzo-bilgi > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--b-3);
+    padding: var(--b-2) 0;
+}
+
+.yzo-bilgi dt {
+    color: var(--metin-2);
+}
+
+.yzo-bilgi dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.yzo-bilgi dd a + a {
+    display: block;
+    margin-top: var(--b-1);
+}
+
+.yzo-ara-baslik {
+    margin-top: var(--b-4);
+    font-family: var(--font-govde);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+}
+
+/* ---- Ön kontroller: uyuşmazlık hata renginde, kontrol edilemeyen sarı çizgiyle; anlam yazıyla da belirtilir ---- */
+
+.yzo-kontroller {
+    margin: var(--b-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--yazi-s);
+}
+
+.yzo-kontroller li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 7fr);
+    gap: var(--b-1) var(--b-4);
+    padding: var(--b-2) 0 var(--b-2) var(--b-3);
+    border-left: 2px solid var(--sari);
+}
+
+.yzo-kontroller li + li {
+    margin-top: var(--b-1);
+}
+
+.yzo-kontroller .yzo-uyusmazlik {
+    border-left-color: var(--hata);
+}
+
+/* Dar yan sütunda üç sütun okunmuyor: alt alta. */
+.pnl-yan .yzo-kontroller li {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.yzo-kontrol-ad {
+    font-weight: 600;
+}
+
+.yzo-kontrol-sonuc,
+.yzo-uygun,
+.yzo-kontrol-notu {
+    color: var(--metin-2);
+}
+
+.yzo-uyusmazlik .yzo-kontrol-sonuc {
+    color: var(--hata);
+    font-weight: 600;
+}
+
+.yzo-uygun,
+.yzo-kontrol-notu {
+    max-width: 75ch;
+    margin-top: var(--b-3);
+    font-size: var(--yazi-s);
+}
+
+.yzo-kontrol-notu {
+    margin-top: var(--b-2);
+}
+
+/* ---- Öğrenci formları ---- */
+
+.yzo-hata {
+    flex-basis: 100%;
+}
+
+.yzo-donem-yok {
+    margin-top: var(--b-6);
+}
+
+.yzo-grup {
+    min-width: 0;
+    margin: var(--b-6) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.yzo-grup legend {
+    padding: 0;
+    font-weight: 600;
+}
+
+.yzo-grup .bsv-not {
+    max-width: 75ch;
+    margin-top: var(--b-3);
+}
+
+.yzo-uclu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--b-4) var(--b-5);
+    margin-top: var(--b-3);
+}
+
+.bsv-ders-alanlar > .yzo-ucte {
+    grid-column: span 2;
+}
+
+.bsv-ders-alanlar > .yzo-yarim {
+    grid-column: span 3;
+}
+
+.bsv-ders-alanlar > .yzo-tam {
+    grid-column: 1 / -1;
+}
+
+.yzo-arama,
+.yzo-yukle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--b-3) var(--b-4);
+    margin-top: var(--b-3);
+}
+
+.yzo-ikincil-dugme {
+    height: 44px;
+    padding: 0 var(--b-5);
+    border: var(--cizgi) solid var(--lacivert);
+    border-radius: var(--kose);
+    background: transparent;
+    color: var(--lacivert);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.yzo-ikincil-dugme:hover {
+    background: var(--zemin-2);
+}
+
+/* Boş hata satırı aralık bırakıp düğmeyi arama kutusundan aşağı itiyordu. */
+.yzo-arama .alan-hata:empty {
+    display: none;
+}
+
+.yzo-programlar {
+    max-height: 420px;
+    margin-top: var(--b-4);
+    overflow-y: auto;
+}
+
+.yzo-programlar input {
+    flex: none;
+}
+
+.yzo-programlar small {
+    display: block;
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+}
+
+.yzo-sayi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-5);
+}
+
+.yzo-ozet-devam {
+    margin-top: 0;
+}
+
+/* ---- Gönderilmiş başvuru: dersler 8, bilgiler 4 sütun ---- */
+
+.yzo-sonuc-duzen {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.yzo-sonuc-dersler {
+    grid-column: 1 / span 8;
+}
+
+.yzo-sonuc-yan {
+    grid-column: 10 / span 3;
+}
+
+.yzo-sonuc-yan .bsv-bilgi {
+    margin-top: 0;
+}
+
+.yzo-onemli {
+    max-width: 75ch;
+    margin: var(--b-4) 0 var(--b-3);
+    padding-left: var(--b-3);
+    border-left: 2px solid var(--sari);
+}
+
+.yzo-gerekce {
+    max-width: 75ch;
+    margin-top: var(--b-2);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.yzo-gerekce-ad {
+    display: block;
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.yzo-belgeler {
+    margin: var(--b-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--yazi-s);
+    overflow-wrap: anywhere;
+}
+
+.yzo-belgeler li + li {
+    margin-top: var(--b-3);
+}
+
+.yzo-belgeler span {
+    display: block;
+    color: var(--metin-2);
+}
+
+.yzo-geri {
+    margin-top: var(--b-5);
+    font-size: var(--yazi-s);
+}
+
+/* ---- Komisyon ekranları ---- */
+
+.yzo-bolumler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--b-2) var(--b-5);
+    margin: var(--b-4) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--yazi-ms);
+}
+
+.yzo-bolumler [aria-current="page"] {
+    color: var(--metin);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.yzo-donem {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--b-5) var(--b-6);
+    margin-top: var(--b-6);
+    padding-top: var(--b-5);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.yzo-donem-bilgi {
+    grid-column: 1 / span 7;
+}
+
+.yzo-donem-islem {
+    grid-column: 8 / span 5;
+}
+
+.yzo-donem h2 {
+    font-size: var(--yazi-xl);
+}
+
+.yzo-donem .pnl-sayilar {
+    margin: var(--b-4) 0;
+}
+
+.yzo-donem-islem form + form,
+.yzo-donem-islem form + p,
+.yzo-donem-islem p + form,
+.yzo-donem-islem ul + form {
+    margin-top: var(--b-4);
+}
+
+.yzo-donem-islem ul {
+    margin: var(--b-2) 0 0;
+    padding-left: var(--b-4);
+    font-size: var(--yazi-ms);
+}
+
+.yzo-donem-islem .pnl-etiket + form,
+.yzo-donem-islem .pnl-etiket + .pnl-not,
+.yzo-donem-islem ul + .pnl-not,
+.yzo-donem-bilgi form + .pnl-not {
+    margin-top: var(--b-3);
+}
+
+.yzo-donem input[type="file"] {
+    padding: 6px var(--b-3);
+}
+
+.yzo-no {
+    white-space: nowrap;
+}
+
+.yzo-onay {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--b-2);
+    margin-bottom: var(--b-3);
+    font-size: var(--yazi-s);
+}
+
+.yzo-onay input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--lacivert);
+}
+
+.yzo-gorus-formu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-4);
+    padding: var(--b-4);
+    background: var(--zemin-2);
+}
+
+.yzo-gorus-formu .pnl-alan select,
+.yzo-gorus-formu .pnl-alan textarea {
+    width: 100%;
+}
+
+.yzo-gorus-formu textarea {
+    min-height: 88px;
+    padding: var(--b-2) var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+    font-weight: 400;
+    resize: vertical;
+}
+
+.yzo-gorus-formu .yzo-onay,
+.yzo-gorus-formu .pnl-not {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.yzo-form-alt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-5);
+}
+
+.yzo-form-alt .dugme,
+.yzo-donem-islem .dugme {
+    height: 40px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.yzo-sutunlar {
+    margin: var(--b-3) 0 0;
+    padding-left: var(--b-5);
+    font-size: var(--yazi-ms);
+}
+
+.yzo-ders-durumu {
+    width: 100%;
+    max-width: 220px;
+    height: 40px;
+    padding: 0 var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+}
+
+@media (max-width: 1040px) {
+    /* Tek sütun: 12 sütunun 11 aralığı telefonda sayfadan genişti. */
+    .yzo-sonuc-duzen,
+    .yzo-donem {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yzo-sonuc-dersler,
+    .yzo-sonuc-yan,
+    .yzo-donem-bilgi,
+    .yzo-donem-islem {
+        grid-column: 1 / -1;
+    }
+
+    .yzo-sonuc-yan {
+        margin-top: var(--b-6);
+    }
+}
+
+@media (max-width: 700px) {
+    .yzo-bilgi,
+    .yzo-uclu,
+    .yzo-arama,
+    .yzo-yukle,
+    .yzo-gorus-formu,
+    .yzo-kontroller li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yzo-arama .yzo-ikincil-dugme,
+    .yzo-yukle .dugme {
+        justify-self: start;
+    }
+
+    .bsv-ders-alanlar > .yzo-ucte,
+    .bsv-ders-alanlar > .yzo-yarim {
+        grid-column: 1 / -1;
+    }
+}

@@ -1,0 +1,69 @@
+@using Intibak.Web.Services
+@model OgrenciAdinaBasvuruFormu
+@{
+    ViewData["Title"] = "Öğrenci adına başvuru";
+    var bugun = (DateOnly)ViewData["Bugun"]!;
+    var ogrenciSablonu = (new OgrenciAdinaBasvuruSatiri { Dersler = [new()] }, "__ogrenci__");
+    var dersSablonu = (new OgrenciAdinaDersFormu(), "Ogrenciler[__ogrenci__].Dersler[__ders__]");
+}
+
+<section class="kap pnl adina" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-controller="AnaSayfa" asp-action="Index">← Dönemler</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Öğrenci adına başvuru</h1>
+            <p class="pnl-alt-baslik">@ViewData["Donem"] · Elden veya resmî yazıyla gelen ders muafiyeti talepleri</p>
+        </div>
+    </div>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="adina-hata" role="alert" tabindex="-1">
+            <h2>Başvurular kaydedilemedi</h2>
+            <div asp-validation-summary="All"></div>
+            <p>Hataları düzeltin, PDF’leri yeniden seçin ve belge doğrulamasını tekrar onaylayın.</p>
+        </div>
+    }
+    <noscript><p>Öğrenci, ders ve içerik belgesi seçimi için JavaScript’i etkinleştirin.</p></noscript>
+    <form asp-action="Index" method="post" enctype="multipart/form-data" data-adina
+          data-ogrenci-siniri="@OgrenciAdinaBasvuruServisi.EnFazlaOgrenci" data-ders-siniri="@DersKurallari.EnFazlaDersSayisi">
+        <fieldset class="adina-bolum">
+            <legend>Gelen yazı</legend>
+            <div class="adina-alanlar">
+                <label class="pnl-alan">Yazının bölüme geliş tarihi
+                    <input type="date" name="Tarih" value="@(Model.Tarih?.ToString("yyyy-MM-dd"))" max="@bugun.ToString("yyyy-MM-dd")" required />
+                </label>
+                <label class="pnl-alan">Yazı sayısı
+                    <input name="Sayi" value="@Model.Sayi" maxlength="80" required />
+                </label>
+            </div>
+        </fieldset>
+
+        <h2 class="adina-ogrenci-baslik">Öğrenciler</h2>
+        <p class="pnl-not">Öğrencinin hesabı ve doldurulmuş profili olmalı. Mevcut başvurusu veya taslağı varsa yeni kayıt açılamaz.</p>
+        <div data-ogrenciler>
+            @for (var i = 0; i < Model.Ogrenciler.Count; i++)
+            {
+                <partial name="_Ogrenci" model="(Model.Ogrenciler[i], i.ToString())" />
+            }
+        </div>
+        <div class="adina-islemler">
+            <button class="pnl-dugme-ikincil" type="button" data-ogrenci-ekle>Öğrenci ekle</button>
+            <button class="dugme" type="submit">Başvuruları kaydet</button>
+        </div>
+    </form>
+
+    <template id="adina-ogrenci-sablonu">
+        <partial name="_Ogrenci" model="ogrenciSablonu" />
+    </template>
+    <template id="adina-ders-sablonu">
+        <partial name="_Ders" model="dersSablonu" />
+    </template>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/ogrenci-adina-basvuru.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/ogrenci-adina-basvuru.js" asp-append-version="true" defer></script>
+}

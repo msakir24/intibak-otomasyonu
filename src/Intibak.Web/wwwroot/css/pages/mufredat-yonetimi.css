@@ -1,0 +1,198 @@
+/*
+  Bölüm paneli müfredat yönetimi (AŞ6, salt okunur). Tablo, ayrıntı düzeni ve durum işareti panel.css'teki ortak
+  sınıflardan gelir (.pnl-*); burada yalnızca bu sayfaya özgü küçük eklemeler vardır. Renkler token'dan.
+*/
+
+/* Geçerli müfredat: durum işaretindeki kare lacivert (panel.css'te "yeni" sarı, "inceleniyor" lacivert ile aynı dil). */
+.mfy-gecerli::before {
+    background: var(--lacivert);
+}
+
+.mfy-uyari {
+    margin-top: var(--b-4);
+    padding-left: var(--b-4);
+    border-left: 2px solid var(--sari);
+}
+
+/* Etkinleştirme alanı (yalnızca bölüm başkanına): ince üst/alt ayraçla ayrılır, kart değildir. */
+.mfy-etkinlestir {
+    margin-top: var(--b-6);
+    padding: var(--b-4) 0 var(--b-6);
+    border-top: var(--cizgi) solid var(--ayrac);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.mfy-etkinlestir .pnl-alan input {
+    width: 140px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mfy-etkinlestir .pnl-islem-uyari ul {
+    margin: var(--b-2) 0 0;
+    padding-left: var(--b-5);
+}
+
+.mfy-etkinlestir .dugme {
+    height: 40px;
+    cursor: pointer;
+}
+
+.mfy-etkinlestir .dugme:disabled,
+.mfy-etkinlestir .dugme:disabled:hover {
+    border-color: var(--ayrac);
+    background: var(--zemin-2);
+    color: var(--metin-2);
+    cursor: not-allowed;
+}
+
+/* Yarıyıl blokları: başlık satırında sağda kredi/AKTS toplamı. */
+.mfy-yariyil {
+    margin-top: var(--b-6);
+}
+
+.mfy-yariyil h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b-1) var(--b-5);
+    font-size: var(--yazi-m);
+}
+
+.mfy-toplam {
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.mfy-yariyil .pnl-tablo {
+    margin-top: var(--b-2);
+}
+
+.mfy-ikincil {
+    display: block;
+    margin-top: 2px;
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+}
+
+.mfy-yuva td {
+    color: var(--metin-2);
+}
+
+/* Sayılar sağa dayalı sütunlarda başlıkla aynı hizada. */
+.mfy .pnl-tablo th.sag,
+.mfy .pnl-tablo td.sag {
+    padding-right: var(--b-4);
+    text-align: right;
+}
+
+.mfy .pnl-yan .pnl-tablo {
+    margin-top: var(--b-3);
+}
+
+.mfy .pnl-yan .pnl-not {
+    margin-top: var(--b-2);
+}
+
+/* ---------- Excel'den içe aktarma ---------- */
+
+.mfy .pnl-yan .pnl-not + p {
+    margin-top: var(--b-3);
+}
+
+.mfy-rapor,
+.mfy-onizleme {
+    margin-top: var(--b-6);
+}
+
+.mfy-rapor h2,
+.mfy-onizleme h2 {
+    font-size: var(--yazi-xl);
+    overflow-wrap: anywhere;
+}
+
+.mfy-rapor .pnl-not,
+.mfy-onizleme .pnl-not {
+    margin-top: var(--b-2);
+}
+
+.mfy-rapor .pnl-tablo {
+    margin-top: var(--b-3);
+}
+
+.mfy-rapor .pnl-tablo td {
+    padding-top: var(--b-3);
+    padding-bottom: var(--b-3);
+}
+
+.mfy-mesaj {
+    width: 60%;
+    overflow-wrap: anywhere;
+}
+
+.mfy-onizleme tfoot th,
+.mfy-onizleme tfoot td {
+    border-bottom: 0;
+    color: var(--metin);
+    font-weight: 600;
+}
+
+.mfy-ders-listesi {
+    margin-top: var(--b-5);
+}
+
+.mfy-ders-listesi summary {
+    color: var(--lacivert);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mfy-ders-listesi .pnl-tablo {
+    margin-top: var(--b-3);
+}
+
+.mfy-ders-listesi .pnl-tablo td {
+    padding-top: var(--b-2);
+    padding-bottom: var(--b-2);
+}
+
+.mfy-onay {
+    margin-top: var(--b-6);
+    padding: var(--b-5) 0;
+    border-top: var(--cizgi) solid var(--ayrac);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.mfy-onay label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--b-2);
+    margin-bottom: var(--b-4);
+}
+
+.mfy-onay input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 4px;
+}
+
+.mfy-onay .pnl-not {
+    margin-top: var(--b-3);
+}
+
+.mfy-onay .dugme,
+.mfy-yukle .dugme {
+    height: 40px;
+    cursor: pointer;
+}
+
+.mfy-yukle {
+    margin-top: var(--b-3);
+}
+
+.mfy-yukle input[type="file"] {
+    padding: 6px var(--b-3);
+}

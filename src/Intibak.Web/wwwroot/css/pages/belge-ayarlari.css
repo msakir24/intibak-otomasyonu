@@ -1,0 +1,72 @@
+.belge-ayarlari-yerlesim {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--b-6);
+    margin-block-start: var(--b-6);
+}
+
+.pnl-komisyon-form.belge-ayarlari-form { max-width: none; margin: 0; gap: var(--b-6); }
+.belge-sablon-alanlari, .belge-uye { display: grid; gap: var(--b-3); }
+.belge-sablon-alanlari { margin-block-start: var(--b-3); }
+.belge-degiskenler { margin-block-start: var(--b-3); color: var(--metin-2); }
+.belge-degiskenler summary { cursor: pointer; color: var(--lacivert); }
+.belge-degiskenler ul { padding-inline-start: var(--b-5); }
+.belge-ayarlari dd, .belge-onizleme-metin p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.belge-salt-okunur dd { margin: 0 0 var(--b-4); }
+.belge-salt-okunur dt { font-weight: 600; margin-block-start: var(--b-4); }
+
+.belge-uyeler {
+    padding-block-start: var(--b-5);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.belge-uye {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-inline-size: 0;
+    margin: var(--b-4) 0;
+    padding: 0 0 var(--b-4);
+    border: 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.belge-uye legend { margin-block-end: var(--b-3); padding: 0; font-weight: 600; }
+.belge-uye input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--b-2) var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    color: var(--metin);
+    background: var(--zemin);
+    font: inherit;
+}
+.belge-uye button { grid-column: 1 / -1; justify-self: start; }
+.belge-ayarlari [hidden] { display: none; }
+
+.belge-onizleme { position: sticky; top: 8.5rem; }
+.belge-onizleme-metin {
+    margin-block-start: var(--b-3);
+    padding: var(--b-5);
+    background: var(--yuzey);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    font-family: var(--font-baslik);
+}
+.belge-onizleme-metin p + p { margin-block-start: var(--b-4); }
+.belge-onizleme-metin p:empty, .belge-onizleme-durum:empty { display: none; }
+.belge-onizleme-kurum { text-align: center; font-weight: 600; }
+.belge-onizleme-imza { text-align: end; }
+.belge-onizleme-durum { color: var(--metin-2); margin-block-start: var(--b-2); }
+
+@media (max-width: 54rem), (max-height: 48rem) {
+    .belge-onizleme { position: static; }
+}
+
+@media (max-width: 54rem) {
+    .belge-ayarlari-yerlesim { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 32rem) {
+    .belge-uye { grid-template-columns: minmax(0, 1fr); }
+}

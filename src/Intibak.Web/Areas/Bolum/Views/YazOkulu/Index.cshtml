@@ -1,0 +1,120 @@
+@model YazPanelDonemlerViewModel
+@using Intibak.Web.Services.YazOkulu
+@{
+    ViewData["Title"] = "Yaz okulu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Yaz okulu</h1>
+            <p class="pnl-alt-baslik">Başka üniversitelerden yaz okulunda ders alma başvuruları</p>
+        </div>
+    </div>
+    <partial name="_YazBolumleri" />
+
+    @if (Model.DonemYonetebilir && Model.AcilabilirYillar.Count > 0)
+    {
+        <form asp-action="DonemAc" method="post" class="pnl-suzgec">
+            <label class="pnl-alan">Yaz dönemi
+                <select name="yil">
+                    @foreach (var yil in Model.AcilabilirYillar)
+                    {
+                        <option value="@yil">@yil</option>
+                    }
+                </select>
+            </label>
+            <button type="submit" class="pnl-dugme-ikincil">Başvuruya aç</button>
+        </form>
+    }
+
+    @if (Model.Donemler.Count == 0)
+    {
+        <p class="pnl-bos">Henüz yaz okulu dönemi açılmadı.</p>
+    }
+    @foreach (var d in Model.Donemler)
+    {
+        <section class="yzo-donem" aria-labelledby="donem-@d.Ozet.Id">
+            <div class="yzo-donem-bilgi">
+                <h2 id="donem-@d.Ozet.Id">@d.Ozet.Yil yaz okulu</h2>
+                <p class="pnl-kunye"><span class="pnl-durum @(d.Yayinlandi ? "pnl-durum-karar" : d.Ozet.Acik ? "pnl-durum-yeni" : null)">@d.Durum</span></p>
+                <dl class="pnl-sayilar">
+                    <div><dt>Bekleyen</dt><dd>@d.Ozet.BekleyenSayisi</dd></div>
+                    <div><dt>Görüşü tamamlanan</dt><dd>@d.Ozet.TamamlananSayisi</dd></div>
+                </dl>
+                <a asp-action="Basvurular" asp-route-donem="@d.Ozet.Id">Başvuruları aç<span class="gorunmez"> (@d.Ozet.Yil yaz okulu)</span></a>
+                @if (d.Ozet.TaslakSayisi > 0)
+                {
+                    <p class="pnl-not">@d.Ozet.TaslakSayisi öğrencinin başvurusu taslak; gönderilmeden listelenmez.</p>
+                }
+            </div>
+
+            <div class="yzo-donem-islem">
+                @if (d.Yayinlandi)
+                {
+                    <h3 class="pnl-etiket">Sonuç listeleri</h3>
+                    <ul>
+                        <li>
+                            Maskeli liste:
+                            <a asp-action="SonucListesi" asp-route-donem="@d.Ozet.Id" asp-route-maskeli="true" asp-route-bicim="Pdf">PDF<span class="gorunmez">: @d.Ozet.Yil maskeli liste</span></a>,
+                            <a asp-action="SonucListesi" asp-route-donem="@d.Ozet.Id" asp-route-maskeli="true" asp-route-bicim="Csv">CSV<span class="gorunmez">: @d.Ozet.Yil maskeli liste</span></a>
+                        </li>
+                        <li>
+                            Öğrenci İşleri listesi (kişisel veri içerir):
+                            <a asp-action="SonucListesi" asp-route-donem="@d.Ozet.Id" asp-route-maskeli="false" asp-route-bicim="Pdf">PDF<span class="gorunmez">: @d.Ozet.Yil Öğrenci İşleri listesi</span></a>,
+                            <a asp-action="SonucListesi" asp-route-donem="@d.Ozet.Id" asp-route-maskeli="false" asp-route-bicim="Csv">CSV<span class="gorunmez">: @d.Ozet.Yil Öğrenci İşleri listesi</span></a>
+                        </li>
+                    </ul>
+                    <p class="pnl-not">@YazOkuluMetinleri.TaslakBicim İndirmeler işlem kaydına yazılır.</p>
+                    @if (d.Ozet.EpostasiGitmeyenSayisi > 0)
+                    {
+                        <p class="pnl-islem-uyari">@d.Ozet.EpostasiGitmeyenSayisi öğrenciye sonuç e-postası gitmedi.</p>
+                        @if (Model.DonemYonetebilir)
+                        {
+                            <form asp-action="EpostaGonder" asp-route-id="@d.Ozet.Id" method="post">
+                                <button type="submit" class="pnl-dugme-ikincil">E-postaları yeniden gönder</button>
+                            </form>
+                        }
+                    }
+                }
+                else
+                {
+                    <h3 class="pnl-etiket">Sonuç yayını</h3>
+                    @if (d.YayinEngelleri.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var engel in d.YayinEngelleri)
+                            {
+                                <li>@engel</li>
+                            }
+                        </ul>
+                    }
+                    else if (Model.DonemYonetebilir)
+                    {
+                        <form asp-action="Yayinla" asp-route-id="@d.Ozet.Id" method="post">
+                            <label class="yzo-onay">
+                                <input type="checkbox" name="onay" value="true" required />
+                                <span>@d.Ozet.TamamlananSayisi başvurunun ön değerlendirme sonucu öğrencilere açılsın ve e-postayla bildirilsin. Yayın geri alınamaz; görüşler bir daha değiştirilemez.</span>
+                            </label>
+                            <button type="submit" class="dugme">Sonuçları yayınla</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="pnl-not">Bütün görüşler tamamlandı. Sonuçları komisyon başkanı yayınlar.</p>
+                    }
+                    @if (d.Ozet.Acik && Model.DonemYonetebilir)
+                    {
+                        <form asp-action="DonemKapat" asp-route-id="@d.Ozet.Id" method="post">
+                            <button type="submit" class="pnl-dugme-ikincil">Başvuruya kapat</button>
+                        </form>
+                    }
+                }
+            </div>
+        </section>
+    }
+</section>

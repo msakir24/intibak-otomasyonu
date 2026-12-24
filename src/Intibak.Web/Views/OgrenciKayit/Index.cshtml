@@ -1,0 +1,26 @@
+@model OgrenciKayitEpostaModeli
+@{
+    ViewData["Title"] = "Öğrenci kaydı";
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="kayit-baslik">
+    <partial name="_KayitLogosu" />
+    <h1 id="kayit-baslik" class="giris-baslik">Öğrenci kaydı</h1>
+    @if (Model.Kullanilabilir)
+    {
+        <form asp-action="Index" method="post" class="giris-formu">
+            <div class="giris-alan">
+                <label asp-for="Eposta"></label>
+                <input asp-for="Eposta" type="email" autocomplete="email" maxlength="254" required />
+                <span asp-validation-for="Eposta" class="giris-alan-hata" role="alert"></span>
+            </div>
+            <button type="submit" class="giris-dugme">Doğrulama bağlantısı gönder</button>
+        </form>
+    }
+    else
+    {
+        <p class="giris-bilgi">Öğrenci kaydı şu anda kullanılamıyor.</p>
+    }
+    <a asp-controller="Hesap" asp-action="Giris" class="giris-baglanti">Giriş ekranına dön</a>
+</section>

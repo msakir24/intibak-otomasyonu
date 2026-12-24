@@ -1,0 +1,316 @@
+@model BasvuruDegerlendirmeViewModel
+@using Intibak.Web.Domain
+@using Intibak.Web.Services.Komisyon
+@using Intibak.Web.Services.Belgeler
+@using Intibak.Web.Services.YapayZeka
+@inject Microsoft.Extensions.Configuration.IConfiguration Yapilandirma
+@inject IBelgeKontrolu BelgeKontrolu
+@{
+    var basvuru = Model.Basvuru;
+    // Otomatik kontrol kapalıyken "kontrol edilmedi" bilgi taşımaz; elle doğrulama gibi gerçek kayıtlar gösterilir.
+    var otomatikKontrol = BelgeKontrolAyarlari.EtkinMi(Yapilandirma, BelgeKontrolu);
+    var kontrolEdilmedi = BelgeKurallari.KontrolAdi(BelgeKontrolDurumu.KontrolEdilmedi);
+    var komisyonYazabilir = !Model.Arsiv && (User.IsInRole(Roller.KomisyonUyesi) || User.IsInRole(Roller.KomisyonBaskani));
+}
+@{
+    ViewData["Title"] = $"{basvuru.BasvuruNo} · {basvuru.AdSoyad}";
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    @if (basvuru.DonemId is { } donemId)
+    {
+        <a class="pnl-geri" asp-action="Index" asp-route-donem="@donemId">← @basvuru.DonemAdi başvuruları</a>
+    }
+    else
+    {
+        <a class="pnl-geri" asp-controller="AnaSayfa" asp-action="Index">← Dönemler</a>
+    }
+
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">@basvuru.AdSoyad</h1>
+            <p class="pnl-kunye">
+                <span class="sayisal">@basvuru.BasvuruNo</span>
+                <span class="sayisal">Öğrenci no @basvuru.OgrenciNo</span>
+                @if (basvuru.GonderilmeZamani is { } gonderilme)
+                {
+                    <span class="sayisal">Gönderildi @Intibak.Web.Services.TurkiyeZamani.Tarih(gonderilme)</span>
+                }
+                <span class="pnl-durum @basvuru.DurumSinifi">@basvuru.Durum</span>
+            </p>
+            @if (basvuru.Sure is { } sure)
+            {
+                <p class="pnl-kunye">Komisyon süresi <partial name="_BasvuruSuresi" model="sure" /></p>
+            }
+        </div>
+    </div>
+
+    @if (Model.Arsiv)
+    {
+        <p class="pnl-not">Arşiv dönemi. Başvuru yalnızca görüntülenebilir.</p>
+    }
+
+    <div class="pnl-ayrinti-duzen">
+        <section class="pnl-dersler" aria-labelledby="transkript-dersleri">
+            <h2 id="transkript-dersleri" class="pnl-etiket">Transkript dersleri</h2>
+            <p class="pnl-not pnl-ders-ozeti">
+                <span class="sayisal">@basvuru.Dersler.Count</span> ders; muafiyet talebi: <span class="sayisal">@basvuru.TalepEdilenSayisi</span> ders.
+                @basvuru.TalepAciklamasi
+            </p>
+
+            @if (basvuru.Dersler.Count == 0)
+            {
+                <p class="pnl-bos">Transkript dersi girilmemiş.</p>
+            }
+            else
+            {
+                <div class="pnl-tablo-kap">
+                    <table class="pnl-tablo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Kod</th>
+                                <th scope="col">Ders</th>
+                                <th scope="col" class="sag">Kredi</th>
+                                <th scope="col" class="sag">AKTS</th>
+                                <th scope="col" class="sag">Haftalık saat</th>
+                                <th scope="col">Not</th>
+                                <th scope="col">Talep</th>
+                                <th scope="col">İçerik belgesi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in basvuru.Dersler)
+                            {
+                                <tr>
+                                    <td class="sayi">@d.Kod</td>
+                                    <td class="pnl-ders-ad">
+                                        @d.Ad
+                                        @if (d.YabanciDil)
+                                        {
+                                            <small>Yabancı dilde alındı</small>
+                                        }
+                                    </td>
+                                    <td class="sayi sag">@d.Kredi</td>
+                                    <td class="sayi sag">@d.Akts</td>
+                                    <td class="sayi sag">@d.HaftalikSaat</td>
+                                    <td>@d.Not</td>
+                                    <td class="@(d.TalepEdildi ? "pnl-talep-var" : "pnl-talep-yok")">@d.Talep</td>
+                                    <td>
+                                        @if (d.IcerikBelgeId is { } belgeId && d.IcerikBelgeAdi is not null)
+                                        {
+                                            <a asp-action="Belge" asp-route-id="@basvuru.Id" asp-route-belgeId="@belgeId">@d.IcerikBelgeAdi</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="pnl-talep-yok">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <aside class="pnl-yan">
+            <section aria-labelledby="ogrenci">
+                <h2 id="ogrenci" class="pnl-etiket">Öğrenci</h2>
+                <dl class="pnl-bilgi">
+                    <dt>Öğrenci no</dt><dd class="sayisal">@basvuru.OgrenciNo</dd>
+                    <dt>Ad soyad</dt><dd>@basvuru.AdSoyad</dd>
+                    <dt>Giriş türü</dt><dd>@(basvuru.GirisTuru ?? "—")</dd>
+                    <dt>Giriş yılı</dt><dd class="sayisal">@(basvuru.GirisYili?.ToString() ?? "—")</dd>
+                </dl>
+            </section>
+
+            <section aria-labelledby="kayit-bilgileri">
+                <h2 id="kayit-bilgileri" class="pnl-etiket">Kayıt bilgileri</h2>
+                <dl class="pnl-bilgi">
+                    <dt>Geldiği üniversite</dt><dd>@(basvuru.GeldigiUniversite ?? "—")</dd>
+                    <dt>Fakülte / program</dt><dd>@(basvuru.GeldigiFakulteProgram ?? "—")</dd>
+                    <dt>Kayıt şekli</dt><dd>@(basvuru.KayitSekli ?? "—")</dd>
+                    <dt>Öğretim türü</dt><dd>@(basvuru.OgretimTuru ?? "—")</dd>
+                </dl>
+                @if (basvuru.TalepGerekcesi is not null)
+                {
+                    <p class="pnl-etiket pnl-gerekce-baslik">Talep gerekçesi</p>
+                    <p class="pnl-gerekce">@basvuru.TalepGerekcesi</p>
+                }
+            </section>
+
+            <section aria-labelledby="belgeler">
+                <h2 id="belgeler" class="pnl-etiket">Belgeler</h2>
+                @if (basvuru.Belgeler.Count == 0)
+                {
+                    <p class="pnl-bos">Belge yüklenmemiş.</p>
+                }
+                else
+                {
+                    <ul class="pnl-belgeler">
+                        @foreach (var b in basvuru.Belgeler)
+                        {
+                            <li>
+                                <span class="tur">@b.Tur</span>
+                                <a asp-action="Belge" asp-route-id="@basvuru.Id" asp-route-belgeId="@b.Id">@b.Ad</a>
+                                @if (otomatikKontrol || b.Kontrol != kontrolEdilmedi)
+                                {
+                                    <span class="kontrol">· @b.Kontrol</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <p class="pnl-not">Belgeler PDF olarak indirilir.</p>
+                }
+            </section>
+        </aside>
+
+        <section class="pnl-dersler pnl-komisyon" aria-labelledby="komisyon-baslik">
+            <h2 id="komisyon-baslik" class="pnl-etiket">Komisyon değerlendirmesi</h2>
+            @if (Model.Bildirim is not null) { <p class="pnl-islem-basarili" role="status">@Model.Bildirim</p> }
+            @foreach (var hata in Model.Hatalar) { <p class="pnl-islem-hata" role="alert">@hata</p> }
+            @if (Model.MufredatAdi is null)
+            {
+                <p class="pnl-not pnl-komisyon-uyari">Bu başvuruya müfredat bağlanmamış; komisyon değerlendirmesi yapılamaz.</p>
+            }
+            else
+            {
+                <p class="pnl-not pnl-ders-ozeti">Müfredat: <strong>@Model.MufredatAdi</strong>
+                    @if (Model.ProgramAkts is { } programAkts) { <span>· Program AKTS: <span class="sayisal">@programAkts</span></span> }
+                </p>
+                <p class="pnl-not">Eşleştirme önerileri bilgilendirme amaçlıdır; nihai değerlendirmeyi komisyon üyesi yapar.</p>
+                @if (User.IsInRole(Roller.KomisyonUyesi) || User.IsInRole(Roller.KomisyonBaskani))
+                {
+                    <p class="pnl-not"><a asp-controller="IcerikKarsilastirma" asp-action="Index" asp-route-id="@basvuru.Id">İçerik karşılaştırma</a></p>
+                }
+
+                @if (Model.Ozet is { } ozet)
+                {
+                    <h3 class="pnl-eslestirme-baslik">Başvuru özeti</h3>
+                    <p class="pnl-not sayisal">Talep edilen @ozet.TalepEdilen ders · eşleştirilen @ozet.Eslestirilen · bekleyen @ozet.Bekleyen. Eşleştirme kararları: muaf @ozet.Muaf · muaf değil @ozet.MuafDegil · kararsız @ozet.Kararsiz.</p>
+                    @if (ozet.KontrolEdilecekler.Count > 0)
+                    {
+                        <p class="pnl-not"><strong>Kontrol edilecekler</strong></p>
+                        <ul class="pnl-kontrol">
+                            @foreach (var k in ozet.KontrolEdilecekler) { <li>@k</li> }
+                        </ul>
+                    }
+                }
+
+                @foreach (var satir in Model.Eslestirmeler)
+                {
+                    <article class="pnl-eslestirme" aria-labelledby="eslestirme-@satir.Id">
+                        <h3 class="pnl-eslestirme-baslik" id="eslestirme-@satir.Id">Eşleştirme @satir.Sira</h3>
+                        <div class="pnl-eslestirme-ozet">
+                            <p><strong>Transkript:</strong> @string.Join(", ", satir.KaynakSecenekleri.Where(k => satir.KaynakIdleri.Contains(k.Id)).Select(k => $"{k.Kod} — {k.Ad}"))</p>
+                            <p><strong>Müfredat:</strong> @(satir.HedefIdleri.Count == 0 ? "Karşılık bulunamadı" : string.Join(", ", satir.HedefSecenekleri.Where(k => satir.HedefIdleri.Contains(k.Id)).Select(k => $"{k.Kod} — {k.Ad}")))</p>
+                        </div>
+                        @if (satir.NotOnerisi is not null) { <p class="pnl-not">Not önerisi: <strong>@satir.NotOnerisi</strong></p> }
+                        @if (satir.SinirOnerisi is not null) { <p class="pnl-not">@satir.SinirOnerisi</p> }
+                        @foreach (var uyari in satir.Uyarilar) { <p class="pnl-islem-uyari">@uyari</p> }
+                        @if (komisyonYazabilir && Model.DegerlendirmeAcik)
+                        {
+                            <form asp-action="EslestirmeKaydet" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-form">
+                                <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" />
+                                <input type="hidden" name="EslestirmeId" value="@satir.Id" />
+                                <label>Kaynak dersler <select name="KaynakIdleri" multiple required aria-describedby="kaynak-yardim-@satir.Id">
+                                    @foreach (var secenek in satir.KaynakSecenekleri) { <option value="@secenek.Id" selected="@satir.KaynakIdleri.Contains(secenek.Id)">@secenek.Kod — @secenek.Ad</option> }
+                                </select></label>
+                                <small id="kaynak-yardim-@satir.Id">Birden çok ders için Ctrl tuşuyla seçin.</small>
+                                <label>Hedef dersler <select name="HedefIdleri" multiple aria-describedby="hedef-yardim-@satir.Id">
+                                    @foreach (var secenek in satir.HedefSecenekleri) { <option value="@secenek.Id" selected="@satir.HedefIdleri.Contains(secenek.Id)">@secenek.Kod — @secenek.Ad</option> }
+                                </select></label>
+                                <small id="hedef-yardim-@satir.Id">Hedef seçmeden kaydetmek, “Muaf değil” kararı içindir.</small>
+                                <label>Karar <select name="Karar">
+                                    <option value="">Henüz verilmedi</option>
+                                    @foreach (MuafiyetKarari karar in Enum.GetValues(typeof(MuafiyetKarari))) { <option value="@((byte)karar)" selected="@(satir.Karar == karar ? "selected" : null)">@IntibakKurallari.KararAdi(karar)</option> }
+                                </select></label>
+                                <button class="pnl-dugme-ikincil" type="submit" aria-describedby="eslestirme-@satir.Id">Eşleştirmeyi kaydet</button>
+                            </form>
+                            <form asp-action="EslestirmeSil" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-sil">
+                                <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" /><input type="hidden" name="eslestirmeId" value="@satir.Id" />
+                                <button class="pnl-dugme-ikincil" type="submit" aria-describedby="eslestirme-@satir.Id">Eşleştirmeyi kaldır</button>
+                            </form>
+                        }
+                        else if (satir.Karar is { } kararMevcut) { <p>Komisyon kararı: <strong>@IntibakKurallari.KararAdi(kararMevcut)</strong></p> }
+                    </article>
+                }
+
+                @if (komisyonYazabilir && Model.DegerlendirmeAcik)
+                {
+                    @if (Model.YeniKaynakSecenekleri.Count > 0 && Model.YeniHedefSecenekleri.Count > 0)
+                    {
+                        <partial name="_EslestirmeOnerisi" model="Model" />
+                    }
+                    <h3 class="pnl-eslestirme-baslik" id="yeni-eslestirme">Yeni eşleştirme ekle</h3>
+                    @if (Model.SeciliKaynaklar.Count > 0 && Model.SeciliHedefler.Count > 0)
+                    {
+                        <p class="pnl-islem-uyari" role="status">
+                            Formda işaretlendi, henüz kaydedilmedi:
+                            @string.Join(" + ", Model.YeniKaynakSecenekleri.Where(k => Model.SeciliKaynaklar.Contains(k.Id)).Select(k => $"{k.Kod} — {k.Ad}"))
+                            → @string.Join(" + ", Model.YeniHedefSecenekleri.Where(h => Model.SeciliHedefler.Contains(h.Id)).Select(h => $"{h.Kod} — {h.Ad}"))
+                        </p>
+                    }
+                    <form asp-action="EslestirmeKaydet" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-form">
+                        <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" />
+                        <label>Transkript dersleri <select name="KaynakIdleri" multiple required>
+                            @foreach (var s in Model.YeniKaynakSecenekleri) { <option value="@s.Id" selected="@Model.SeciliKaynaklar.Contains(s.Id)">@s.Kod — @s.Ad</option> }
+                        </select></label>
+                        <label>Müfredat dersleri <select name="HedefIdleri" multiple>
+                            @foreach (var s in Model.YeniHedefSecenekleri) { <option value="@s.Id" selected="@Model.SeciliHedefler.Contains(s.Id)">@s.Kod — @s.Ad</option> }
+                        </select></label>
+                        <label>Karar <select name="Karar"><option value="">Henüz verilmedi</option>
+                            @foreach (MuafiyetKarari karar in Enum.GetValues(typeof(MuafiyetKarari))) { <option value="@((byte)karar)">@IntibakKurallari.KararAdi(karar)</option> }
+                        </select></label>
+                        <button class="dugme" type="submit">Ekle</button>
+                    </form>
+                }
+                <p class="pnl-komisyon-toplam">Mevcut muafiyet toplamı: <strong class="sayisal">@Model.MuafAkts AKTS</strong>
+                    @if (Model.SinirAkts is { } sinir) { <span>· %50 sınırı: <span class="sayisal">@sinir AKTS</span></span> }
+                </p>
+
+                @if (komisyonYazabilir && Model.DegerlendirmeAcik)
+                {
+                    <form asp-action="KomisyonNotuKaydet" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-form pnl-not-form">
+                        <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" />
+                        <label for="komisyon-notu">Komisyon notu</label>
+                        <textarea id="komisyon-notu" name="Not" maxlength="2000" rows="@(Model.NotTaslagi is null ? 4 : 12)">@(Model.NotTaslagi ?? Model.KomisyonNotu)</textarea>
+                        @if (Model.NotTaslagi is not null)
+                        {
+                            <small>Taslak kayıtlı kararlardan hazırlandı ve henüz kaydedilmedi. Kontrol edip düzenleyin.</small>
+                        }
+                        else if (Model.Ozet is { } o && o.Muaf + o.MuafDegil > 0)
+                        {
+                            <small><a asp-action="Ayrinti" asp-route-id="@basvuru.Id" asp-route-notTaslagi="true" asp-fragment="komisyon-notu">Kararlardan gerekçe taslağı hazırla</a></small>
+                        }
+                        <button class="pnl-dugme-ikincil" type="submit">Notu kaydet</button>
+                    </form>
+                    <form asp-action="KarariTamamla" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-form pnl-tamamlama">
+                        <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" />
+                        <h3 class="pnl-eslestirme-baslik">Kararı tamamla</h3>
+                        <p class="pnl-not">Bu işlem komisyon değerlendirmesini hazırlar; resmî karar Fakülte Yönetim Kurulu tarafından verilir.</p>
+                        <label>Elle belirlenecek sınıf (gerekiyorsa) <select name="Sinif"><option value="">Otomatik / uygulanamaz</option>@for (byte i = 1; i <= IntibakKurallari.EnFazlaSinif; i++) { <option value="@i">@i. sınıf</option> }</select></label>
+                        <label>Yarıyıl <select name="Yariyil"><option value="">Otomatik / uygulanamaz</option>@for (byte i = 1; i <= 8; i++) { <option value="@i">@i. yarıyıl</option> }</select></label>
+                        <button class="dugme" type="submit">Kararı tamamla</button>
+                    </form>
+                }
+                @if (Model.KomisyonNotu is not null) { <p class="pnl-not"><strong>Komisyon notu:</strong> @Model.KomisyonNotu</p> }
+                @if (Model.TamamlanmisMuafAkts is not null)
+                {
+                    <p class="pnl-islem-basarili">Komisyon değerlendirmesi hazır: @Model.TamamlanmisMuafAkts AKTS, @(Model.TamamlanmisSinif is { } sinif ? $"{sinif}. sınıf" : "sınıf belirtilmemiş"), @(Model.TamamlanmisYariyil is { } yariyil ? $"{yariyil}. yarıyıl" : "yarıyıl belirtilmemiş"). Bu kayıt resmî kurul kararı değildir.</p>
+                    <div class="pnl-komisyon-form">
+                        <a class="dugme" asp-action="KararPdf" asp-route-id="@basvuru.Id">Kararı indir (PDF)</a>
+                        <a class="dugme" asp-action="KararExcel" asp-route-id="@basvuru.Id">Kararı indir (Excel)</a>
+                    </div>
+                    @if (komisyonYazabilir && Model.YenidenAcmaAcik)
+                    {
+                        <form asp-action="KarariYenidenAc" asp-route-id="@basvuru.Id" method="post" class="pnl-komisyon-form">
+                            <input type="hidden" name="SurumDamgasi" value="@Model.SurumDamgasi" />
+                            <button class="pnl-dugme-ikincil" type="submit">Yeniden incelemeye aç</button>
+                        </form>
+                    }
+                }
+            }
+        </section>
+    </div>
+</section>

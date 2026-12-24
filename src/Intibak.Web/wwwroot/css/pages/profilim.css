@@ -1,0 +1,149 @@
+/*
+  Profilim: solda öğrenci kaydından gelen salt okunur bilgiler, sağda öğrencinin doldurduğu form (4/7, arada 1 sütun).
+  Kart yok; bölümler sütunlar, ince ayraç ve tipografiyle ayrılır.
+*/
+
+.profil {
+    padding-top: var(--b-7);
+    padding-bottom: var(--b-8);
+}
+
+.profil-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--b-3) var(--b-5);
+    padding-bottom: var(--b-5);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.profil-ust h1 {
+    font-size: var(--yazi-2xl);
+}
+
+.profil-durum {
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+/* Eksik profil: okunmamış iletideki gibi küçük sarı nokta (metin rengi sarı değil) */
+.profil-durum-eksik {
+    color: var(--metin);
+    font-weight: 500;
+}
+
+.profil-durum-eksik::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--b-2);
+    border-radius: 50%;
+    background: var(--sari);
+    vertical-align: 0.1em;
+}
+
+.profil-duzen {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.profil-kayit {
+    grid-column: 1 / span 4;
+}
+
+.profil-formu {
+    grid-column: 6 / span 7;
+    padding-left: var(--b-6);
+    border-left: var(--cizgi) solid var(--ayrac);
+}
+
+.profil h2 {
+    font-family: var(--font-govde);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--metin-2);
+}
+
+.profil-kayit dl {
+    margin: var(--b-4) 0 0;
+}
+
+.profil-kayit dl > div {
+    padding: var(--b-3) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.profil-kayit dt {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.profil-kayit dd {
+    margin: var(--b-1) 0 0;
+    font-size: var(--yazi-ml);
+    overflow-wrap: anywhere;
+}
+
+.profil-not {
+    margin-top: var(--b-3);
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.profil-formu fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--b-5);
+    margin: var(--b-4) 0 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.profil-parola {
+    margin-top: var(--b-4);
+}
+
+.profil-alt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-6);
+    padding-top: var(--b-5);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.profil-alt .profil-not {
+    margin-top: 0;
+}
+
+.profil-alt .dugme {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+@media (max-width: 1040px) {
+    .profil-kayit,
+    .profil-formu {
+        grid-column: 1 / -1;
+    }
+
+    .profil-formu {
+        margin-top: var(--b-6);
+        padding: var(--b-6) 0 0;
+        border-left: 0;
+        border-top: var(--cizgi) solid var(--ayrac);
+    }
+}
+
+@media (max-width: 600px) {
+    .profil-formu fieldset {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

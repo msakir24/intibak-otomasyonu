@@ -1,0 +1,155 @@
+/*
+  Yönetim alanı: personel hesapları (AŞ6, sistem yöneticisi). Tablo, durum işareti ve bildirim kutuları panel.css'teki
+  ortak sınıflardan gelir (.pnl-*); burada yalnızca bu sayfaya özgü yerleşim vardır. Renk ve ölçü token'lardan.
+  Kart yok: liste ve form iki sütundur, ince ayraçla ayrılır. Yerleşim 8/4.
+*/
+
+.yh-yerlesim {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: start;
+    gap: var(--b-7);
+    margin-block-start: var(--b-6);
+}
+
+.yh-liste h2,
+.yh-yeni h2 {
+    font-size: var(--yazi-l);
+}
+
+.yh-tablo {
+    margin-top: var(--b-3);
+}
+
+.yh-tablo td {
+    vertical-align: middle;
+}
+
+/* Rol sütunu seçim ve düğmeyi aynı satırda taşıyacak kadar geniş kalır (dar ekranda alt alta iner). */
+@media (min-width: 1041px) {
+    .yh-tablo td:nth-child(3) {
+        min-width: 22rem;
+    }
+}
+
+/* Uzun kilit metni satıra sığmazsa alt satıra iner; rol sütununu daraltmaz. */
+.yh-tablo .pnl-durum {
+    white-space: normal;
+    align-items: baseline;
+}
+
+.yh-siz {
+    margin-inline-start: var(--b-1);
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+}
+
+/* Satır içi rol değiştirme: seçim + düğme yan yana, dar alanda alt alta. */
+.yh-rol-formu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-2);
+}
+
+.yh-rol-formu select {
+    min-width: 11rem;
+}
+
+.yh-rol-formu select,
+.yh-form select,
+.yh-form input {
+    min-height: 40px;
+    padding: 0 var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+    font-weight: 400;
+}
+
+.yh-form input,
+.yh-form select {
+    width: 100%;
+}
+
+.yh-rol-formu select:hover,
+.yh-form select:hover,
+.yh-form input:hover {
+    border-color: var(--metin-2);
+}
+
+/* Durum sütunu: durum yazısı ve satır içi kapat/aç düğmesi aynı satırda, sığmazsa alt alta. */
+.yh-durum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-2) var(--b-3);
+}
+
+.yh-durum-formu {
+    margin: 0;
+}
+
+.yh-notlar {
+    margin: var(--b-5) 0 0;
+    padding-inline-start: var(--b-5);
+}
+
+.yh-notlar li + li {
+    margin-top: var(--b-1);
+}
+
+/* Yeni hesap formu: etiket üstte, alan altta; yalnızca sütunu bir ince çizgiyle listeden ayrılır. */
+.yh-yeni {
+    padding-inline-start: var(--b-6);
+    border-inline-start: var(--cizgi) solid var(--ayrac);
+}
+
+.yh-form {
+    display: grid;
+    gap: var(--b-4);
+    margin-top: var(--b-3);
+}
+
+.yh-form label {
+    display: grid;
+    gap: var(--b-1);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--metin-2);
+}
+
+.yh-form .dugme {
+    justify-self: start;
+    height: 44px;
+    cursor: pointer;
+}
+
+/* "Parola değiştir" sayfası (Views/Parola): aynı form, tek dar sütun. */
+.parola-formu {
+    max-width: 24rem;
+    margin-top: var(--b-6);
+}
+
+@media (max-width: 1040px) {
+    .yh-yerlesim {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--b-6);
+    }
+
+    .yh-yeni {
+        padding-inline-start: 0;
+        padding-top: var(--b-6);
+        border-inline-start: 0;
+        border-top: var(--cizgi) solid var(--ayrac);
+    }
+}
+
+@media (max-width: 700px) {
+    .yh-tablo th:nth-child(1),
+    .yh-tablo td:nth-child(1) {
+        padding-left: 0;
+    }
+}

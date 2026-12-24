@@ -1,0 +1,67 @@
+@using Intibak.Web.Services
+@model (OgrenciAdinaBasvuruSatiri Ogrenci, string Sira)
+@{
+    var (ogrenci, sira) = Model;
+    var alan = $"Ogrenciler[{sira}]";
+}
+
+<fieldset class="adina-bolum adina-ogrenci" data-ogrenci>
+    <legend data-ogrenci-baslik>Öğrenci @(int.TryParse(sira, out var i) ? i + 1 : 1)</legend>
+    <div class="adina-alanlar">
+        <label class="pnl-alan">Öğrenci numarası
+            <input name="@(alan).OgrenciNo" value="@ogrenci.OgrenciNo" inputmode="numeric" pattern="[0-9]{5,12}" maxlength="12" required data-ogrenci-no />
+        </label>
+        <label class="pnl-alan">Geldiği üniversite
+            <input name="@(alan).GeldigiUniversite" value="@ogrenci.GeldigiUniversite" maxlength="@BasvuruKurallari.UniversiteEnUzun" required />
+        </label>
+        <label class="pnl-alan">Fakülte / program
+            <input name="@(alan).GeldigiFakulteProgram" value="@ogrenci.GeldigiFakulteProgram" maxlength="@BasvuruKurallari.FakulteProgramEnUzun" required />
+        </label>
+    </div>
+
+    <h3>Belgeler</h3>
+    <p class="pnl-not">Her PDF en fazla 10 MB, tüm öğrencilerin belgeleri toplamda en fazla 120 MB olabilir.</p>
+    <div class="adina-alanlar">
+        <label class="pnl-alan">Dilekçe
+            <input type="file" name="@(alan).Dilekce" accept=".pdf,application/pdf" required />
+        </label>
+        <label class="pnl-alan">Transkript
+            <input type="file" name="@(alan).Transkript" accept=".pdf,application/pdf" required />
+        </label>
+        <label class="pnl-alan">Ders içerikleri
+            <input type="file" name="@(alan).Icerikler" accept=".pdf,application/pdf" multiple data-icerikler />
+        </label>
+        <label class="pnl-alan">Onaylı Türkçe içerikler
+            <input type="file" name="@(alan).OnayliIcerikler" accept=".pdf,application/pdf" multiple data-onayli-icerikler />
+        </label>
+    </div>
+
+    <h3>Muafiyet talebi</h3>
+    <div class="adina-alanlar">
+        <label class="pnl-alan">Dilekçedeki kapsam
+            <select name="@(alan).TalepTuru" data-talep required>
+                <option value="">Seçin</option>
+                <option value="1" selected="@(ogrenci.TalepTuru == MuafiyetTalebiTuru.TumUygunDersler)">Tüm uygun dersler</option>
+                <option value="2" selected="@(ogrenci.TalepTuru == MuafiyetTalebiTuru.SecilenDersler)">Yalnızca seçilen dersler</option>
+            </select>
+        </label>
+        <label class="pnl-alan" data-gerekce>Diğer derslerin seçilmeme gerekçesi
+            <textarea name="@(alan).TalepGerekcesi" maxlength="@BasvuruKurallari.GerekceEnUzun" rows="2">@ogrenci.TalepGerekcesi</textarea>
+        </label>
+    </div>
+
+    <h3>Transkript dersleri</h3>
+    <div data-dersler>
+        @for (var d = 0; d < ogrenci.Dersler.Count; d++)
+        {
+            var dersModeli = (ogrenci.Dersler[d], $"{alan}.Dersler[{d}]");
+            <partial name="_Ders" model="dersModeli" />
+        }
+    </div>
+    <button type="button" class="pnl-dugme-ikincil" data-ders-ekle>Ders ekle</button>
+    <label class="adina-onay">
+        <input type="checkbox" name="@(alan).BelgelerDogrulandi" value="true" required data-belge-onayi />
+        <span>Dilekçe, transkript ve içeriklerin belge türünü, barkod veya onayını ve öğrenciyle eşleşmesini kontrol ettim. Talep edilen her dersin içeriği yüklenen belgelerde bulunuyor.</span>
+    </label>
+    <button type="button" class="pnl-dugme-ikincil" data-ogrenci-kaldir>Öğrenciyi kaldır</button>
+</fieldset>

@@ -1,0 +1,22 @@
+@* Giriş ekranı yerleşimi. Tasarım kullanıcıya aittir (proje notları §6); temadan etkilenmez. *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Selçuk Üniversitesi İntibak Otomasyonu</title>
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/giris.css" asp-append-version="true" />
+</head>
+<body class="giris-sayfasi">
+    <div class="giris-arka-plan" aria-hidden="true"></div>
+    <main class="giris-alani">
+        @RenderBody()
+    </main>
+    <footer class="giris-alt-bilgi">
+        Selçuk Üniversitesi Bilgi İşlem Daire Başkanlığı © @DateTime.Now.Year
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

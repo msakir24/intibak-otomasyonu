@@ -1,0 +1,45 @@
+@using Intibak.Web.Services
+@model (OgrenciAdinaDersFormu Ders, string Alan)
+@{
+    var (ders, alan) = Model;
+}
+
+<fieldset class="adina-ders" data-ders>
+    <legend data-ders-baslik>Ders</legend>
+    <div class="adina-alanlar adina-ders-alanlari">
+        <label class="pnl-alan">Ders kodu
+            <input name="@(alan).Kod" value="@ders.Kod" maxlength="@DersKurallari.KodEnUzun" required />
+        </label>
+        <label class="pnl-alan">Ders adı
+            <input name="@(alan).Ad" value="@ders.Ad" maxlength="@DersKurallari.AdEnUzun" required />
+        </label>
+        <label class="pnl-alan">Kredi
+            <input name="@(alan).Kredi" value="@ders.Kredi" inputmode="decimal" maxlength="6" required />
+        </label>
+        <label class="pnl-alan">AKTS
+            <input name="@(alan).Akts" value="@ders.Akts" inputmode="decimal" maxlength="6" />
+        </label>
+        <label class="pnl-alan">Haftalık saat
+            <input name="@(alan).HaftalikSaat" value="@ders.HaftalikSaat" inputmode="numeric" maxlength="3" placeholder="AKTS yoksa" />
+        </label>
+        <label class="pnl-alan">Harf notu
+            <select name="@(alan).HarfNotu" required>
+                <option value="">Seçin</option>
+                @foreach (var (not, ad) in DersKurallari.HarfNotlari)
+                {
+                    <option value="@((byte)not)" selected="@(ders.HarfNotu == not)">@ad</option>
+                }
+            </select>
+        </label>
+        <label class="pnl-alan adina-icerik-secimi">İçerik belgesi
+            <select name="@(alan).IcerikBelgeId" data-icerik-secimi>
+                <option value="">Belge seçin</option>
+            </select>
+        </label>
+    </div>
+    <div class="adina-ders-islemleri">
+        <label class="adina-onay"><input type="checkbox" name="@(alan).YabanciDil" value="true" checked="@ders.YabanciDil" /> Yabancı dilde alındı</label>
+        <label class="adina-onay" data-secilen><input type="checkbox" name="@(alan).MuafiyetIsteniyor" value="true" checked="@ders.MuafiyetIsteniyor" /> Muafiyet isteniyor</label>
+        <button type="button" class="pnl-dugme-ikincil" data-ders-kaldir>Dersi kaldır</button>
+    </div>
+</fieldset>

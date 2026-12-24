@@ -1,0 +1,97 @@
+@model YazDersDurumlariViewModel
+@{
+    ViewData["Title"] = $"Yaz okulunda açılan dersler · {Model.Yil}";
+    string DurumAdi(YazOkuluDurumu? d) => d switch { YazOkuluDurumu.Aciliyor => "Açılıyor", YazOkuluDurumu.Acilmiyor => "Açılmıyor", _ => "Belirtilmedi" };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">Yaz okulunda açılan bölüm dersleri</h1>
+            <p class="pnl-alt-baslik">@(Model.Mufredat is null ? "Geçerli müfredat yok" : Model.Mufredat.Ad)</p>
+        </div>
+    </div>
+    <partial name="_YazBolumleri" />
+
+    <form method="get" asp-action="DersDurumlari" class="pnl-suzgec">
+        <label class="pnl-alan">Yaz dönemi
+            <select name="yil">
+                @foreach (var yil in Model.Yillar)
+                {
+                    <option value="@yil" selected="@(yil == Model.Yil)">@yil</option>
+                }
+            </select>
+        </label>
+        <button type="submit" class="pnl-dugme-ikincil">Göster</button>
+    </form>
+
+    @if (Model.Mufredat is null)
+    {
+        <p class="pnl-bos">Ders durumları geçerli müfredatın dersleri için girilir. Önce bir müfredat etkinleştirilmelidir.</p>
+    }
+    else if (Model.Satirlar.Count == 0)
+    {
+        <p class="pnl-bos">Geçerli müfredatta ders yok.</p>
+    }
+    else
+    {
+        @if (Model.Engel is not null)
+        {
+            <p class="pnl-islem-uyari">@Model.Engel</p>
+        }
+        <form asp-action="DersDurumlariKaydet" method="post">
+            <input type="hidden" name="MufredatId" value="@Model.Mufredat.Id" />
+            <input type="hidden" name="Yil" value="@Model.Yil" />
+            <div class="pnl-tablo-kap">
+                <table class="pnl-tablo">
+                    <thead>
+                        <tr>
+                            <th scope="col">Yarıyıl</th>
+                            <th scope="col">Ders kodu</th>
+                            <th scope="col">Ders</th>
+                            <th scope="col">@Model.Yil yaz okulu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Satirlar.Count; i++)
+                        {
+                            var s = Model.Satirlar[i];
+                            <tr>
+                                <td class="sayi">@(s.Yariyil?.ToString() ?? "—")</td>
+                                <td class="sayi">@s.Kod</td>
+                                <td>@s.Ad</td>
+                                <td>
+                                    @if (Model.Duzenleyebilir)
+                                    {
+                                        <input type="hidden" name="Satirlar[@i].DersId" value="@s.DersId" />
+                                        <input type="hidden" name="Satirlar[@i].Onceki" value="@s.Durum" />
+                                        <select class="yzo-ders-durumu" name="Satirlar[@i].Durum" aria-label="@s.Kod @s.Ad yaz okulu durumu">
+                                            <option value="">Belirtilmedi</option>
+                                            <option value="@YazOkuluDurumu.Aciliyor" selected="@(s.Durum == YazOkuluDurumu.Aciliyor)">Açılıyor</option>
+                                            <option value="@YazOkuluDurumu.Acilmiyor" selected="@(s.Durum == YazOkuluDurumu.Acilmiyor)">Açılmıyor</option>
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        @DurumAdi(s.Durum)
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.Duzenleyebilir)
+            {
+                <div class="yzo-form-alt">
+                    <button type="submit" class="dugme">Durumları kaydet</button>
+                    <p class="pnl-not">Belirtilmeyen derste kontrol “kontrol edilemedi” görünür; açılmadığı varsayılmaz.</p>
+                </div>
+            }
+        </form>
+    }
+</section>

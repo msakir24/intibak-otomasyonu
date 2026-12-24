@@ -1,0 +1,68 @@
+@model YazPanelListeViewModel
+@using Intibak.Web.Services
+@using Intibak.Web.Services.YazOkulu
+@{
+    ViewData["Title"] = $"{Model.Yil} yaz okulu başvuruları";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-action="Index">← Yaz okulu dönemleri</a>
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">@Model.Yil yaz okulu başvuruları</h1>
+            <p class="pnl-alt-baslik"><span class="sayisal">@Model.Satirlar.Count</span> gönderilmiş başvuru@(Model.Yayinlandi ? " · sonuçlar yayınlandı" : "")</p>
+        </div>
+    </div>
+
+    @if (Model.Satirlar.Count == 0)
+    {
+        <p class="pnl-bos">Bu dönemde gönderilmiş başvuru yok.</p>
+    }
+    else
+    {
+        <div class="pnl-tablo-kap">
+            <table class="pnl-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Başvuru no</th>
+                        <th scope="col">Öğrenci no</th>
+                        <th scope="col">Ad soyad</th>
+                        <th scope="col">Gönderildi</th>
+                        <th scope="col">Görüş girilen ders</th>
+                        <th scope="col">Durum</th>
+                        @if (Model.Yayinlandi)
+                        {
+                            <th scope="col">Sonuç e-postası</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Satirlar)
+                    {
+                        var (durum, sinif) = YazOkuluGorunumu.PanelDurumu(s.Durum, s.GorusSayisi);
+                        <tr>
+                            <td class="sayi yzo-no"><a asp-action="Ayrinti" asp-route-id="@s.Id">@s.BasvuruNo</a></td>
+                            <td class="sayi">@s.OgrenciNo</td>
+                            <td>@s.AdSoyad</td>
+                            <td class="sayi">@(s.GonderilmeZamani is { } gonderilme ? TurkiyeZamani.Tarih(gonderilme) : "—")</td>
+                            <td class="sayi">@s.GorusSayisi / @s.DersSayisi</td>
+                            <td><span class="pnl-durum @sinif">@durum</span></td>
+                            @if (Model.Yayinlandi)
+                            {
+                                <td class="sayi">@(s.SonucEpostasiZamani is { } gitti ? TurkiyeZamani.Tarih(gitti) : s.SonucEpostasiHatasi ?? "Gönderilmedi")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="pnl-tablo-alti">
+        <p class="pnl-not">Taslak başvurular listelenmez. Durumlar komisyonun ön değerlendirmesini gösterir; ders alma izni değildir.</p>
+    </div>
+</section>

@@ -1,0 +1,634 @@
+/*
+  Başvurularım ve muafiyet başvurusu taslağı. Düzen: solda adımlar ve başvuru bilgileri (3 sütun), sağda adımın
+  formu (8 sütun). Kart yok; bölümler ince ayraç ve tipografiyle ayrılır. Adım durumu, ana sayfadaki başvuru
+  panelinin dilini izler: tamamlanan lacivert, şu anki sarı, bekleyen ayraç rengi çizgi.
+*/
+
+.bsv {
+    padding-top: var(--b-7);
+    padding-bottom: var(--b-8);
+}
+
+.bsv-ust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--b-3) var(--b-5);
+    padding-bottom: var(--b-5);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-ust h1 {
+    font-size: var(--yazi-2xl);
+}
+
+.bsv-durum,
+.bsv-not {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.bsv-bolum {
+    margin-top: var(--b-6);
+    font-family: var(--font-govde);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--metin-2);
+}
+
+/* Durum göstergesi: kapsül değil; küçük kare işaret + metin */
+.bsv-isaret {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--b-2);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+}
+
+.bsv-isaret::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--ayrac);
+}
+
+.bsv-isaret-taslak::before {
+    background: var(--sari);
+}
+
+.bsv-isaret-gonderildi::before {
+    background: var(--lacivert);
+}
+
+/* ---- Liste ---- */
+
+.bsv-tablo {
+    width: 100%;
+    max-width: 1040px;
+    margin-top: var(--b-3);
+    border-collapse: collapse;
+}
+
+.bsv-tablo th {
+    padding: var(--b-2) var(--b-4) var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--metin-2);
+    text-align: left;
+}
+
+.bsv-tablo td {
+    padding: var(--b-4) var(--b-4) var(--b-4) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    vertical-align: baseline;
+}
+
+.bsv-islem {
+    text-align: right;
+}
+
+.bsv-bos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--b-4) var(--b-6);
+    max-width: 1040px;
+    margin-top: var(--b-3);
+    padding: var(--b-5) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-bolum + p {
+    margin-top: var(--b-3);
+}
+
+/* ---- Yeni başvuru ---- */
+
+.bsv-yeni {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.bsv-adim-ozeti {
+    grid-column: 1 / span 4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: adim;
+}
+
+.bsv-adim-ozeti li {
+    padding: var(--b-3) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    counter-increment: adim;
+}
+
+.bsv-adim-ozeti li::before {
+    content: counter(adim) ".";
+    display: inline-block;
+    width: 2ch;
+    margin-right: var(--b-2);
+    color: var(--metin-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.bsv-yeni-islem {
+    grid-column: 6 / span 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--b-5);
+    max-width: 60ch;
+}
+
+.bsv-uyari {
+    color: var(--metin);
+    font-weight: 500;
+}
+
+/* ---- Taslak düzenleme ---- */
+
+.bsv-duzen {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-5);
+    padding-top: var(--b-6);
+}
+
+.bsv-yan {
+    grid-column: 1 / span 3;
+}
+
+.bsv-icerik {
+    grid-column: 5 / span 8;
+}
+
+.bsv-adimlar {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bsv-adim {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    column-gap: var(--b-3);
+    padding: var(--b-3) 0 var(--b-3) var(--b-4);
+    border-left: 2px solid var(--ayrac);
+}
+
+.bsv-adim + .bsv-adim {
+    margin-top: var(--b-1);
+}
+
+.bsv-adim-tamamlandi {
+    border-left-color: var(--lacivert);
+}
+
+.bsv-adim-simdiki {
+    border-left-color: var(--sari);
+    background: var(--zemin-2);
+}
+
+.bsv-adim-no {
+    color: var(--metin-2);
+}
+
+.bsv-adim-ad {
+    font-weight: 600;
+}
+
+.bsv-adim-durum {
+    grid-column: 2;
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.bsv-adim-hazirlaniyor .bsv-adim-ad {
+    color: var(--metin-2);
+    font-weight: 500;
+}
+
+.bsv-bilgi,
+.bsv-profilden {
+    margin: var(--b-6) 0 0;
+}
+
+.bsv-bilgi > div,
+.bsv-profilden > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--b-4);
+    padding: var(--b-2) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+    font-size: var(--yazi-s);
+}
+
+.bsv-bilgi dt,
+.bsv-profilden dt {
+    color: var(--metin-2);
+}
+
+.bsv-bilgi dd,
+.bsv-profilden dd {
+    margin: 0;
+    text-align: right;
+}
+
+.bsv-adim-baslik {
+    font-size: var(--yazi-xl);
+}
+
+.bsv-alanlar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--b-5);
+    margin-top: var(--b-5);
+}
+
+.bsv-profilden {
+    max-width: 520px;
+}
+
+.bsv-profilden + .bsv-not {
+    margin-top: var(--b-3);
+}
+
+.bsv-alt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-3) var(--b-5);
+    margin-top: var(--b-6);
+    padding-top: var(--b-5);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv .dugme {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.bsv-sil {
+    margin-top: var(--b-8);
+    padding-top: var(--b-2);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-sil .bsv-not {
+    margin-top: var(--b-2);
+}
+
+.bsv-onay {
+    display: flex;
+    align-items: center;
+    gap: var(--b-2);
+    margin-top: var(--b-4);
+    font-size: var(--yazi-s);
+}
+
+.bsv-onay input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--lacivert);
+}
+
+/* Silme ikincil ve geri alınamaz bir işlem: dolu düğme değil, hata renginde çerçeveli düğme */
+.bsv-sil-dugme {
+    height: 40px;
+    margin-top: var(--b-4);
+    padding: 0 var(--b-4);
+    border: var(--cizgi) solid var(--hata);
+    border-radius: var(--kose);
+    background: transparent;
+    color: var(--hata);
+    font: inherit;
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bsv-sil-dugme:hover {
+    background: var(--zemin-2);
+}
+
+/* ---- 2. adım: belgeler ---- */
+
+.bsv-gerekli {
+    max-width: 75ch;
+    margin: var(--b-4) 0 0;
+    padding-left: var(--b-5);
+    font-size: var(--yazi-ms);
+}
+
+.bsv-gerekli li + li {
+    margin-top: var(--b-1);
+}
+
+.bsv-yukle {
+    margin-top: var(--b-5);
+}
+
+.bsv-yukle input[type="file"] {
+    height: auto;
+    padding: var(--b-2);
+}
+
+.bsv-belge-etiketi {
+    display: none;
+}
+
+.bsv-dosya-adi {
+    overflow-wrap: anywhere;
+}
+
+.bsv-kontrol {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.bsv-islem .metin-baglanti + .bsv-satir-sil {
+    margin-left: var(--b-4);
+}
+
+.bsv-satir-sil {
+    display: inline;
+}
+
+/* Satır içi ikincil işlem: düğme değil, bağlantı görünümünde; hata rengi geri alınamazlığı belirtir */
+.bsv-metin-dugme {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--hata);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.bsv-bos-not {
+    margin-top: var(--b-3);
+}
+
+.bsv-tablo + .bsv-not,
+.bsv-sonraki {
+    margin-top: var(--b-4);
+}
+
+/* ---- 2. adım: transkript dersleri ---- */
+
+.bsv-ders-formu {
+    margin-top: var(--b-5);
+    padding-top: var(--b-4);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-alt-baslik {
+    font-family: var(--font-govde);
+    font-size: var(--yazi-m);
+    font-weight: 600;
+}
+
+/* Kod, kredi, AKTS, not dar; ders adı ve içerik belgesi geniş sütun alır */
+.bsv-ders-alanlar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--b-4) var(--b-5);
+    margin-top: var(--b-4);
+}
+
+.bsv-ders-alanlar > .alan {
+    grid-column: span 1;
+}
+
+.bsv-ders-alanlar > .bsv-ders-ad {
+    grid-column: span 5;
+}
+
+.bsv-ders-alanlar > .bsv-ders-belge {
+    grid-column: span 3;
+}
+
+.bsv-ders-alanlar > .bsv-ders-dil {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
+.bsv-ders-tablo td:nth-child(2) {
+    min-width: 16ch;
+}
+
+/* ---- 3. adım: muafiyet talebi ---- */
+
+.bsv-secenekler {
+    display: grid;
+    gap: var(--b-2);
+    margin: var(--b-5) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.bsv-secenek {
+    display: flex;
+    align-items: center;
+    gap: var(--b-3);
+    padding: var(--b-3) var(--b-4);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    cursor: pointer;
+}
+
+.bsv-secenek:has(input:checked) {
+    border-color: var(--lacivert);
+    background: var(--zemin-2);
+}
+
+.bsv-secenek input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--lacivert);
+}
+
+.bsv-secenekler + .bsv-not {
+    margin-top: var(--b-3);
+}
+
+.bsv-talep-baslik {
+    margin-top: var(--b-6);
+}
+
+.bsv-ders-secimi {
+    margin: var(--b-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bsv-ders-secimi li {
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-ders-secimi .bsv-onay {
+    margin-top: 0;
+    padding: var(--b-2) 0;
+}
+
+.bsv-ders-secimi input:disabled + span {
+    color: var(--metin-2);
+}
+
+.bsv-gerekce {
+    max-width: 75ch;
+    margin-top: var(--b-5);
+}
+
+.bsv-gerekce textarea {
+    min-height: 112px;
+    padding: var(--b-2) var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+    resize: vertical;
+}
+
+.bsv-gerekce textarea:hover {
+    border-color: var(--metin-2);
+}
+
+/* ---- 4. adım: kontrol ve gönder ---- */
+
+.bsv-eksikler {
+    margin-top: var(--b-5);
+    padding: var(--b-4) 0;
+    border-top: var(--cizgi) solid var(--hata);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-eksikler ul {
+    margin: var(--b-2) 0 0;
+    padding-left: var(--b-5);
+    color: var(--hata);
+}
+
+.bsv-ozet {
+    max-width: 880px;
+    margin: var(--b-5) 0 0;
+}
+
+.bsv-ozet > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--b-4);
+    padding: var(--b-3) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-ozet dt {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.bsv-ozet dd {
+    margin: 0;
+}
+
+.bsv-ozet ul {
+    margin: 0;
+    padding-left: var(--b-4);
+}
+
+.bsv-uzun-metin {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.bsv-ozet + .bsv-not {
+    margin-top: var(--b-4);
+}
+
+.bsv-gonder {
+    margin-top: var(--b-6);
+    padding-top: var(--b-4);
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.bsv-gonder .bsv-onay {
+    margin-top: 0;
+}
+
+.bsv-gonder .bsv-not {
+    margin-top: var(--b-2);
+}
+
+@media (max-width: 1040px) {
+    .bsv-adim-ozeti,
+    .bsv-yeni-islem,
+    .bsv-yan,
+    .bsv-icerik {
+        grid-column: 1 / -1;
+    }
+
+    .bsv-yeni-islem,
+    .bsv-icerik {
+        margin-top: var(--b-6);
+    }
+}
+
+@media (max-width: 700px) {
+    .bsv-ozet > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--b-1);
+    }
+
+    .bsv-ders-alanlar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bsv-ders-alanlar > .bsv-ders-ad,
+    .bsv-ders-alanlar > .bsv-ders-belge {
+        grid-column: 1 / -1;
+    }
+
+    .bsv-alanlar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bsv-belge-etiketi {
+        display: inline;
+        color: var(--metin-2);
+    }
+
+    .bsv-tablo thead {
+        display: none;
+    }
+
+    .bsv-tablo tr,
+    .bsv-tablo td {
+        display: block;
+    }
+
+    .bsv-tablo td {
+        padding: var(--b-1) 0;
+        border-bottom: 0;
+    }
+
+    .bsv-tablo tr {
+        padding: var(--b-3) 0;
+        border-bottom: var(--cizgi) solid var(--ayrac);
+    }
+
+    .bsv-islem {
+        text-align: left;
+    }
+}

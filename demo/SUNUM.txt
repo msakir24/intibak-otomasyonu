@@ -1,0 +1,38 @@
+İNTİBAK OTOMASYONU | YEREL SUNUM
+
+1. ZIP dosyasını bir Windows x64 bilgisayarda tamamen ayıklayın.
+2. Bu bilgisayarda SQL Server Express LocalDB yüklü olmalı. Uygulama .NET çalışma zamanını içerir.
+3. Demoyu-Baslat.cmd dosyasına çift tıklayın. İlk açılışta örnek veritabanı ve örnek PDF dosyaları oluşturulur.
+4. Tarayıcıda açılan iki sekmeyi kullanın:
+   Uygulama: http://127.0.0.1:5159/
+   Demo posta kutusu: http://127.0.0.1:5159/Demo/Posta
+5. Sunum bitince PowerShell penceresinde Ctrl+C ile uygulamayı durdurabilirsiniz.
+
+ÖRNEK GİRİŞLER
+
+Öğrenci numarası: 990000001
+Komisyon üyesi numarası: 99001
+İki hesabın başlangıç şifresi: Demo-Sunum-2026!
+
+SUNUM AKIŞI
+
+Öğrenci kaydı: Giriş sayfasında Öğrenci hesabı oluştur bağlantısını açın.
+kayit@ogrenci.example.test adresini girin. Demo posta kutusuna dönüp sayfayı yenileyin
+ve doğrulama bağlantısından parola belirleyin. Ardından 990000002 numarasıyla giriş yapın.
+Bu kayıt ilk kullanım içindir. Sonraki sunumlarda açılmış hesapla giriş yapılabilir.
+
+Şifre yenileme: Şifremi Unuttum ekranına ogrenci@ogrenci.example.test adresini yazın.
+Demo posta kutusundaki son bağlantıyı açıp yeni şifreyi belirleyin.
+Demo hesabında bir sonraki girişte belirlediğiniz yeni şifreyi kullanın.
+
+Komisyon: 99001 ile giriş yapın. Başvurular listesinden örnek öğrenciyi açın.
+OR101 Programlama Temelleri dersini DM101 Programlamaya Giriş ile eşleştirebilirsiniz.
+Örnek transkriptteki not BB. Bölüm 1. yarıyılı seçilerek komisyon değerlendirmesi tamamlanabilir.
+
+PAKET VE POSTA KUTUSU
+
+ZIP dosyası çalışma dosyalarını ve sentetik veri üreticisini içerir. Demo veritabanı diğer
+bilgisayarda ilk çalıştırmada kurulur. SMTP bağlantısı kullanılmaz. Posta kutusu bilgisayarın
+yerel adresinde açılır ve iletiler uygulama kapanınca temizlenir. Demo veritabanı ve PDF
+dosyaları Windows kullanıcısına bağlı yerel depoda kalır. Gönderime hazır yedek olarak
+ilk hazırlanan ZIP dosyasını saklayın.

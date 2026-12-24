@@ -1,0 +1,58 @@
+/* Kurumsal bilgilendirme sayfaları (aydınlatma metni taslağı). Tek sütun, okunabilir satır uzunluğu; kart ve ikon yok. */
+
+.kurumsal {
+    max-width: 75ch;
+    margin: 0 auto;
+    padding: var(--b-8) var(--b-5) var(--b-9);
+}
+
+.kurumsal h1 {
+    margin-top: var(--b-6);
+    font-size: var(--yazi-xl);
+}
+
+.kurumsal h2 {
+    margin-top: var(--b-6);
+    padding-top: var(--b-4);
+    border-top: var(--cizgi) solid var(--ayrac);
+    font-size: var(--yazi-ml);
+}
+
+.kurumsal p,
+.kurumsal li {
+    margin-top: var(--b-2);
+}
+
+.kurumsal ul {
+    margin: var(--b-2) 0 0;
+    padding-left: var(--b-5);
+}
+
+.kurumsal-taslak {
+    margin: 0;
+    padding: var(--b-3) 0;
+    border-block: var(--cizgi) solid var(--ayrac);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.kurumsal-not,
+.kurumsal-sunum {
+    color: var(--metin-2);
+    font-size: var(--yazi-ms);
+}
+
+.yer-tutucu {
+    color: var(--metin-2);
+    font-style: italic;
+}
+
+.kurumsal-donus {
+    margin-top: var(--b-7);
+}
+
+@media (max-width: 700px) {
+    .kurumsal {
+        padding: var(--b-6) var(--b-4) var(--b-8);
+    }
+}

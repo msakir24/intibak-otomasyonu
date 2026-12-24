@@ -1,0 +1,767 @@
+/*
+  Öğrenci ekranları yerleşimi: içerik kabı, sabit headbar, iletiler paneli, alt bilgi.
+  Kurallar: proje notları §4–5. Kart, gölge, parlama yok; ayrım ince çizgilerle.
+*/
+
+/*
+  Yazı tipleri: kendi sunucumuzdan (wwwroot/fonts), yalnızca kullanılan ağırlıklar ve Latin / Latin-Ext.
+  Bu dosya yalnızca öğrenci ekranlarında yüklenir; giriş ekranı kendi sistem fontlarını kullanır.
+  IBM Plex Sans: @ibm/plex-sans 1.1.0 (npm, IBM), bölünmüş woff2; unicode aralıkları paketteki CSS'ten.
+  Source Serif 4: adobe-fonts/source-serif 4.005R, Semibold (metin optik boyutu); tek dosya, alt küme yok.
+  İkisi de SIL Open Font License 1.1 (lisans metinleri wwwroot/fonts içinde).
+*/
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Regular-Latin2.woff2") format("woff2");
+    unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Medium-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Medium-Latin2.woff2") format("woff2");
+    unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-SemiBold-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-SemiBold-Latin2.woff2") format("woff2");
+    unicode-range: U+0100-0101, U+0104-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01FA-01FF, U+0218-021B, U+0237, U+0259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/SourceSerif4-Semibold.woff2") format("woff2");
+}
+
+:root {
+    --kenar: 56px;          /* sayfa yan boşluğu; iletiler sekmesi bu boşlukta durur */
+    --ust-yukseklik: 72px;  /* headbar yüksekliği (alt çizgi hariç) */
+
+    /* Headbar renk geçişi: kenarlarda zemin, logoya doğru kurum sarısı.
+       Durak uzaklıkları merkeze göre piksel cinsindendir; ekran genişliği değişse de sarı alan logoyla aynı
+       genişlikte kalır ve menü metinlerinin altına taşmaz. */
+    --ust-kenar: #FFFFFF;
+    --ust-t1: #FEF6DD;
+    --ust-t2: #FBE6A0;
+    --ust-t3: #F9D561;
+    --ust-sari: var(--kurum-sari);
+    --ust-g1: 360px;
+    --ust-g2: 250px;
+    --ust-g3: 160px;
+    --ust-g4: 110px;
+    --ust-g5: 72px;
+    --ust-gecis-yukseklik: 100%;
+
+    /* Odak halkasının iç kenarı: sarı halka açık zeminde ve headbar'ın sarı alanında tek başına seçilmez. */
+    --odak-ic: var(--metin);
+}
+
+:root[data-theme="dark"] {
+    --ust-kenar: #25282C;   /* sayfa zemininden bir ton açık antrasit: headbar katman olarak ayrışır */
+    --ust-t1: #37362F;
+    --ust-t2: #5E5436;
+    --ust-t3: #A0822B;
+    --ust-sari: #E5B62A;
+    --odak-ic: var(--lacivert-uzerinde);
+}
+
+html {
+    scrollbar-gutter: stable;
+    /* Klavyeyle odaklanan veya bağlantıyla gidilen öğe yapışkan headbar'ın altında kalmaz (WCAG 2.4.11). */
+    scroll-padding-top: calc(var(--ust-yukseklik) + var(--cizgi) + var(--b-4));
+}
+
+/*
+  Odak: --odak rengindeki halkanın içinde koyu ikinci bir halka. Biri her zaman zeminden ayrışır
+  (açık zemin, koyu zemin, headbar'ın sarı alanı). Gölge değil, iki tonlu çerçevedir.
+*/
+.ogrenci :focus-visible {
+    outline: 2px solid var(--odak);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--odak-ic);
+}
+
+/* Panel açıkken arka plan kaydırılmaz. */
+html:has(.ileti-paneli[open]) {
+    overflow: hidden;
+}
+
+.kap {
+    width: 100%;
+    max-width: calc(var(--icerik-genislik) + 2 * var(--kenar));
+    margin-inline: auto;
+    padding-inline: var(--kenar);
+}
+
+.sayfa:focus {
+    outline: none;
+}
+
+/* ---------- Headbar ---------- */
+
+.ust {
+    --gecis: linear-gradient(90deg,
+        var(--ust-kenar) 0,
+        var(--ust-kenar) calc(50% - var(--ust-g1)),
+        var(--ust-t1) calc(50% - var(--ust-g2)),
+        var(--ust-t2) calc(50% - var(--ust-g3)),
+        var(--ust-t3) calc(50% - var(--ust-g4)),
+        var(--ust-sari) calc(50% - var(--ust-g5)),
+        var(--ust-sari) calc(50% + var(--ust-g5)),
+        var(--ust-t3) calc(50% + var(--ust-g4)),
+        var(--ust-t2) calc(50% + var(--ust-g3)),
+        var(--ust-t1) calc(50% + var(--ust-g2)),
+        var(--ust-kenar) calc(50% + var(--ust-g1)),
+        var(--ust-kenar) 100%);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    /* Geçişin merkezi headbar'ın (= sayfanın) geometrik merkezi; logo da ızgarada tam ortadadır. */
+    background: var(--gecis) top left / 100% var(--ust-gecis-yukseklik) no-repeat, var(--ust-kenar);
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+/* minmax(0, 1fr): yan grupların içeriği orta sütunu asla itemez; logo hep tam ortada kalır. */
+.ust-ic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    height: var(--ust-yukseklik);
+}
+
+.ust-menu > ul {
+    display: flex;
+    gap: 28px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+}
+
+.ust-menu > ul > li {
+    height: 100%;
+}
+
+.ust-menu-oge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--metin);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ust-menu-oge::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px; /* headbar alt çizgisinin üstüne oturur */
+    height: 3px;
+    background: transparent;
+    transition: background-color var(--gecis-kisa);
+}
+
+.ust-menu-oge:hover {
+    color: var(--lacivert);
+}
+
+.ust-menu-oge:hover::after {
+    background: var(--ayrac);
+}
+
+.ust-menu-oge[aria-current="page"],
+.ust-menu-oge.etkin {
+    color: var(--metin);
+    font-weight: 600;
+}
+
+.ust-menu-oge[aria-current="page"]::after,
+.ust-menu-oge.etkin::after {
+    background: var(--sari);
+}
+
+/* Açılır menü */
+.acilir {
+    position: relative;
+}
+
+.yon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--gecis-kisa);
+}
+
+[aria-expanded="true"] > .yon {
+    transform: rotate(180deg);
+}
+
+.alt-menu {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: -16px;
+    z-index: 25;
+    min-width: 260px;
+    margin: 0;
+    padding: var(--b-2) 0;
+    list-style: none;
+    background: var(--yuzey);
+    border: var(--cizgi) solid var(--ayrac);
+    border-top: 0;
+}
+
+.alt-menu a {
+    display: block;
+    padding: 10px var(--b-4);
+    color: var(--metin);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.alt-menu a:hover,
+.alt-menu a:focus-visible {
+    background: var(--zemin-2);
+    color: var(--lacivert);
+}
+
+.alt-menu a:focus-visible {
+    outline-offset: -2px;
+}
+
+.ust-kimlik {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding-inline: var(--b-6);
+    color: #17202B; /* her iki temada da sarı zeminin üstünde durur */
+    text-decoration: none;
+}
+
+.ust-kimlik img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%; /* logo.jpg'nin halka dışındaki beyaz köşeleri; logonun kendisine dokunulmaz */
+}
+
+.ust-kimlik span {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.ust-kimlik:hover {
+    color: #17202B;
+}
+
+.ust-sag {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--b-3);
+}
+
+.ust-ogrenci {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.3;
+    margin-right: var(--b-3);
+    padding-right: var(--b-5);
+    border-right: var(--cizgi) solid var(--ayrac);
+}
+
+.ust-ogrenci-ad {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.ust-ogrenci-bilgi {
+    font-size: 13px;
+    color: var(--metin-2);
+}
+
+/* Tema ve çıkış: aynı görsel dilde, kare ince çerçeveli simge düğmeleri */
+.ust-simge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: transparent;
+    color: var(--metin);
+    cursor: pointer;
+    transition: border-color var(--gecis-kisa), color var(--gecis-kisa);
+}
+
+.ust-simge svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ust-simge:hover {
+    border-color: var(--metin-2);
+    color: var(--lacivert);
+}
+
+/* Kısa ipucu: fareyle üzerine gelince ve klavye odağında görünür */
+.ust-simge[data-ipucu]::after {
+    content: attr(data-ipucu);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    padding: var(--b-1) var(--b-2);
+    border-radius: 2px;
+    background: var(--metin);
+    color: var(--zemin);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease-out;
+}
+
+.ust-simge:hover::after,
+.ust-simge:focus-visible::after {
+    opacity: 1;
+}
+
+/* Tema düğmesi geçerli temayı gösterir: açıkta güneş, koyuda ay. */
+.ikon-ay,
+:root[data-theme="dark"] .ikon-gunes {
+    display: none;
+}
+
+:root[data-theme="dark"] .ikon-ay {
+    display: block;
+}
+
+.ust-cikis {
+    margin: 0;
+}
+
+/* ---------- İletiler: sekme ve panel ---------- */
+
+.ileti-sekmesi {
+    position: fixed;
+    left: 0;
+    top: calc(var(--ust-yukseklik) + 40px);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: var(--b-2);
+    padding: var(--b-4) 9px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); /* aşağıdan yukarı okunur */
+    border: var(--cizgi) solid var(--ayrac);
+    border-right: 0; /* döndürüldüğü için ekran kenarına bakan taraf */
+    background: var(--yuzey);
+    color: var(--lacivert);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+
+.ileti-sekmesi:hover {
+    background: var(--zemin-2);
+}
+
+.ileti-sayi {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    transform: rotate(180deg);
+    writing-mode: horizontal-tb;
+    background: var(--sari);
+    color: #17202B; /* sarı üzerinde her iki temada koyu metin */
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ileti-paneli {
+    --panel-gecis: 240ms cubic-bezier(.2, .7, .2, 1);
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(420px, 100vw - 40px);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    border-right: var(--cizgi) solid var(--ayrac);
+    background: var(--yuzey);
+    color: var(--metin);
+    transform: translateX(-100%);
+    transition:
+        transform var(--panel-gecis),
+        overlay var(--panel-gecis) allow-discrete,
+        display var(--panel-gecis) allow-discrete;
+}
+
+.ileti-paneli[open] {
+    transform: none;
+}
+
+@starting-style {
+    .ileti-paneli[open] {
+        transform: translateX(-100%);
+    }
+}
+
+.ileti-paneli::backdrop {
+    background: rgba(10, 18, 30, 0);
+    transition:
+        background-color var(--panel-gecis),
+        overlay var(--panel-gecis) allow-discrete,
+        display var(--panel-gecis) allow-discrete;
+}
+
+.ileti-paneli[open]::backdrop {
+    background: rgba(10, 18, 30, 0.32);
+}
+
+@starting-style {
+    .ileti-paneli[open]::backdrop {
+        background: rgba(10, 18, 30, 0);
+    }
+}
+
+.ileti-ic {
+    position: relative; /* filigranın kutusu; z-index verilmez, filigran içeriğin arkasında kalır */
+    min-height: 100%;
+    padding: var(--b-6) var(--b-6) var(--b-5);
+}
+
+/*
+  Panel filigranı: ana sayfadakiyle aynı görsel ve aynı dil (kartal-filigran.png, değiştirilmeden; açık temada
+  çarpma, koyu temada ters çevirme + ekran karışımıyla yalnızca kartalın çizgileri görünür). Ana sayfadakinden daha
+  soluktur; iletiler metnin tam üstünde okunur. İç kabın içinde durur: panel kendi içinde kaydırılınca iletilerle
+  birlikte kayar (ana sayfadaki filigran gibi), panelin konumu ve genişliği değişmez. Dialog kendi katmanında
+  olduğu için z-index -1 panelin zemininin üstünde, içeriğin arkasında çizilir. Tıklama almaz.
+*/
+.ileti-ic::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url("../img/kartal-filigran.png") center / 92% auto no-repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.09;
+    pointer-events: none;
+}
+
+:root[data-theme="dark"] .ileti-ic::before {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.09;
+}
+
+.ileti-ust {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.ileti-ust h2 {
+    font-size: var(--yazi-xl);
+}
+
+.ileti-kapat {
+    padding: var(--b-1) 0;
+    border: 0;
+    background: none;
+    color: var(--lacivert);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.ileti-durum {
+    margin-top: var(--b-2);
+    color: var(--metin-2);
+    font-size: 14px;
+}
+
+.ileti-liste {
+    margin: var(--b-5) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--cizgi) solid var(--metin);
+}
+
+.ileti-liste li {
+    padding: var(--b-4) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.ileti-satir {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b-4);
+}
+
+.ileti-gonderen {
+    font-size: 15px;
+}
+
+.ileti-satir time {
+    flex: none;
+    font-size: 13px;
+    color: var(--metin-2);
+}
+
+.ileti-konu {
+    margin-top: 2px;
+    font-size: 15px;
+}
+
+.ileti-ozet {
+    margin-top: var(--b-1);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--metin-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.okunmamis .ileti-gonderen,
+.okunmamis .ileti-konu {
+    font-weight: 600;
+}
+
+.okunmamis .ileti-gonderen::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--b-2);
+    vertical-align: 0.1em;
+    background: var(--sari);
+}
+
+.ileti-dipnot {
+    margin-top: var(--b-5);
+    font-size: 13px;
+    color: var(--metin-2);
+}
+
+/* ---------- Alt bilgi ---------- */
+
+.alt-bilgi {
+    border-top: var(--cizgi) solid var(--ayrac);
+}
+
+.alt-bilgi-ic {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--b-4);
+    padding-block: var(--b-5);
+    font-size: 13px;
+    color: var(--metin-2);
+}
+
+/* Sayfa kendi sonunu tam genişlikli bir bölümle bitirmiyorsa alt bilgiden önce boşluk bırakılır. */
+.sayfa:not(:has(.sayfa-sonu-tam)) + .alt-bilgi {
+    margin-top: var(--b-9);
+}
+
+/* ---------- Dar ekranlar ---------- */
+
+@media (max-width: 1320px) {
+    :root {
+        --kenar: 48px;
+    }
+
+    .ust-menu > ul {
+        gap: 20px;
+    }
+
+    .ust-menu-oge {
+        font-size: 14px;
+    }
+
+    .ust-kimlik {
+        padding-inline: var(--b-5);
+    }
+}
+
+/* Menü ikinci satıra iner; logo ve renk geçişi ilk satırda, yine ortada. */
+@media (max-width: 1200px) {
+    :root {
+        --ust-yukseklik: 108px;
+        --ust-gecis-yukseklik: 64px;
+    }
+
+    .ust-ic {
+        grid-template-rows: 64px 44px;
+    }
+
+    .ust-kimlik {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .ust-sag {
+        display: contents;
+    }
+
+    .ust-ogrenci {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        align-items: flex-start;
+        margin-right: 0;
+        padding-right: 0;
+        border-right: 0;
+    }
+
+    .ust-simge,
+    .ust-cikis {
+        grid-row: 1;
+        align-self: center;
+    }
+
+    [data-tema-degistir] {
+        grid-column: 3;
+        justify-self: end;
+        margin-right: 48px;
+    }
+
+    .ust-cikis {
+        grid-column: 3;
+        justify-self: end;
+    }
+
+    .ust-menu {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-inline: calc(-1 * var(--kenar));
+        padding-inline: var(--kenar);
+        border-top: var(--cizgi) solid var(--ayrac);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    /* Menü satırı yatay kaydırılabildiği için alt menü sabit konumda, tam genişlikte açılır. */
+    .alt-menu {
+        position: fixed;
+        top: calc(var(--ust-yukseklik) + 1px);
+        left: 0;
+        right: 0;
+        min-width: 0;
+        border-inline: 0;
+    }
+
+    .alt-menu a {
+        padding-inline: var(--kenar);
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --kenar: 20px;
+        --ust-g1: 170px;
+        --ust-g2: 135px;
+        --ust-g3: 105px;
+        --ust-g4: 84px;
+        --ust-g5: 66px;
+    }
+
+    .ust-ogrenci-bilgi {
+        display: none;
+    }
+
+    .ust-ogrenci-ad {
+        font-size: 13px;
+        line-height: 1.15;
+        /* Uzun ad logonun üstüne ve 64 px'lik satırın dışına taşmasın: en çok dört satır. */
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    [data-tema-degistir] {
+        margin-right: 44px;
+    }
+
+    .sayfa,
+    .alt-bilgi {
+        padding-left: 28px; /* sol kenardaki iletiler sekmesine yer */
+    }
+
+    .alt-bilgi-ic {
+        flex-direction: column;
+    }
+}

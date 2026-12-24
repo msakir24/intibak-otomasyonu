@@ -1,0 +1,70 @@
+@* TASLAK İSKELET (AŞ8): hukuki metin yazılmamıştır. Kurum hukuk biriminin onayladığı metin gelince ilgili alanların
+   yerine konacak; başlıklar kişisel verilerin korunması mevzuatının aydınlatmada istediği konu başlıklarıdır. *@
+@{
+    ViewData["Title"] = "Aydınlatma metni (taslak)";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/kurumsal.css" asp-append-version="true" />
+}
+
+<article class="kurumsal" aria-labelledby="aydinlatma-baslik">
+    <p class="kurumsal-taslak" role="note">TASLAK — kurum hukuk birimi onayı bekliyor</p>
+    <p class="kurumsal-not">
+        Bu sayfa yalnızca aydınlatma metninin başlıklarını ve yerini gösteren bir iskelettir; hukuki bir bilgilendirme
+        metni değildir. Kurumun onayladığı metin gelene kadar bu sayfadaki hiçbir ifade kesin veya bağlayıcı sayılmamalıdır.
+    </p>
+
+    <h1 id="aydinlatma-baslik">Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni</h1>
+    <p class="kurumsal-sunum">
+        Sürüm: <span class="yer-tutucu">[taslak, onaylanmadı]</span> ·
+        Yürürlük tarihi: <span class="yer-tutucu">[kurum tarafından belirlenecek]</span>
+    </p>
+
+    <section aria-labelledby="b-sorumlu">
+        <h2 id="b-sorumlu">Veri sorumlusu</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak: veri sorumlusunun unvanı, adresi ve iletişim bilgileri.]</p>
+    </section>
+
+    <section aria-labelledby="b-kategori">
+        <h2 id="b-kategori">İşlenen kişisel veri kategorileri</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak.]</p>
+    </section>
+
+    <section aria-labelledby="b-amac">
+        <h2 id="b-amac">İşleme amaçları</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak.]</p>
+    </section>
+
+    <section aria-labelledby="b-sebep">
+        <h2 id="b-sebep">Toplama yöntemi ve hukuki sebep</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak.]</p>
+    </section>
+
+    <section aria-labelledby="b-aktarim">
+        <h2 id="b-aktarim">Kişisel verilerin aktarılması</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak: kimlere ve hangi amaçla aktarılabileceği.]</p>
+    </section>
+
+    <section aria-labelledby="b-saklama">
+        <h2 id="b-saklama">Saklama ve imha süresi</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak.]</p>
+    </section>
+
+    <section aria-labelledby="b-haklar">
+        <h2 id="b-haklar">İlgili kişinin hakları ve başvuru yolu</h2>
+        <p class="yer-tutucu">[Kurum tarafından doldurulacak.]</p>
+    </section>
+
+    <section aria-labelledby="b-bekleyen">
+        <h2 id="b-bekleyen">Kurum kararı bekleyen konular</h2>
+        <p>Metin onaylanmadan önce kurumun karara bağlaması gereken, sistemi ilgilendiren konular:</p>
+        <ul>
+            <li>Başvuru ve belge kayıtlarının saklama ve imha süreleri.</li>
+            <li>Yüklenen belgelerde (ör. transkript) T.C. kimlik numarası bulunabilmesi ve bunun kullanıcılara nasıl bildirileceği.</li>
+            <li>Metnin yalnızca bilgilendirme mi yoksa onay mı gerektirdiği (onay gerekirse onay zamanının saklanması).</li>
+            <li>Veri ihlali bildirim süreci ve iletişim kanalı.</li>
+        </ul>
+    </section>
+
+    <p class="kurumsal-donus"><a asp-controller="Hesap" asp-action="Giris">Giriş ekranına dön</a></p>
+</article>

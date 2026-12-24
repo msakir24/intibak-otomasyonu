@@ -1,0 +1,242 @@
+/* Sayfalar arasında paylaşılan küçük parçalar: düğmeler, bağlantılar, etiketler, örnek veri bandı. */
+
+.ust-etiket {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--metin-2);
+}
+
+.dugme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 var(--b-5);
+    border: var(--cizgi) solid var(--lacivert);
+    border-radius: var(--kose);
+    background: var(--lacivert);
+    color: var(--lacivert-uzerinde);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--gecis-kisa), border-color var(--gecis-kisa), transform 90ms ease-out;
+}
+
+.dugme:hover {
+    background: var(--lacivert-koyu);
+    border-color: var(--lacivert-koyu);
+    color: var(--lacivert-uzerinde);
+}
+
+/* Basılma: çok kısa, küçük bir çökme; görsel geri bildirim, gösteriş değil */
+.dugme:active {
+    transform: translateY(1px);
+}
+
+/* İkincil bağlantı: birincil düğmenin yanında daha sakin; ok, yönü gösterir ve üzerine gelince ilerler */
+.ikincil-baglanti {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--lacivert);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--gecis-kisa);
+}
+
+.ikincil-baglanti::after {
+    content: "→";
+    text-decoration: none;
+    display: inline-block;
+    transition: transform var(--gecis-kisa);
+}
+
+.ikincil-baglanti:hover {
+    color: var(--lacivert-koyu);
+    text-decoration-color: currentColor;
+}
+
+.ikincil-baglanti:hover::after {
+    transform: translateX(3px);
+}
+
+.metin-baglanti {
+    color: var(--lacivert);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+}
+
+.metin-baglanti:hover {
+    text-decoration-color: currentColor;
+}
+
+/* Örnek veri bandı: sayfadaki bilgilerin gerçek olmadığını açıkça söyler. */
+.ornek-bandi {
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.ornek-bandi-ic {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--b-2) var(--b-5);
+    padding-block: 10px;
+    font-size: 13px;
+    color: var(--metin-2);
+}
+
+.ornek-bandi strong {
+    color: var(--metin);
+    font-weight: 600;
+}
+
+.ornek-bandi strong::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--b-2);
+    background: var(--sari);
+}
+
+.ornek-bandi nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--b-1) var(--b-4);
+    margin-left: auto;
+}
+
+.ornek-bandi nav a {
+    color: var(--metin-2);
+    text-underline-offset: 0.25em;
+}
+
+.ornek-bandi nav a[aria-current="true"] {
+    color: var(--metin);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ornek-not {
+    margin-top: var(--b-1);
+    font-size: 12.5px;
+    color: var(--metin-2);
+}
+
+/* Henüz yapılmamış sayfalar */
+.hazirlaniyor {
+    padding-top: var(--b-8);
+    max-width: calc(760px + 2 * var(--kenar));
+    margin-left: 0;
+}
+
+/*
+  Kurumsal filigran (yalnızca "Hazırlanıyor" görünümünü kullanan sayfalarda): ana sayfadaki ve iletiler
+  panelindeki ile aynı görsel ve dil (kartal-filigran.png, değiştirilmeden; açık temada çarpma, koyu temada ters
+  çevirme + ekran karışımı, yalnızca kartalın çizgileri). Durağandır: betik ve hologram davranışı yoktur.
+  Headbar'ın altında kalan ilk ekranın ortasında, içeriğin arkasında durur ve sayfayla birlikte kayar. Kutu bu alana
+  sığar (genişlik = yükseklik ≤ ekran - headbar), böylece sayfa yüksekliğini artırmaz. Tıklama almaz.
+*/
+body:has(.hazirlaniyor)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--ust-yukseklik) + (100svh - var(--ust-yukseklik)) / 2);
+    left: 50%;
+    width: min(1180px, 92vw, 100svh - var(--ust-yukseklik));
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: url("../img/kartal-filigran.png") center / contain no-repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.08;
+    pointer-events: none;
+}
+
+:root[data-theme="dark"] body:has(.hazirlaniyor)::before {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.09;
+}
+
+.hazirlaniyor h1 {
+    margin-top: var(--b-3);
+    font-size: var(--yazi-2xl);
+}
+
+.hazirlaniyor-metin {
+    margin-top: var(--b-4);
+    font-size: 18px;
+    max-width: 60ch;
+}
+
+.hazirlaniyor-asama {
+    margin: var(--b-5) 0 var(--b-6);
+    padding-top: var(--b-3);
+    border-top: var(--cizgi) solid var(--ayrac);
+    font-size: 14px;
+    color: var(--metin-2);
+}
+
+/* Form alanları (profil, başvuru): etiket üstte, 44 px alan, 1 px çerçeve; hata metni alanın altında */
+.alan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--b-2);
+    min-width: 0;
+}
+
+.alan label {
+    font-size: var(--yazi-s);
+    font-weight: 600;
+}
+
+.alan input,
+.alan select {
+    height: 44px;
+    padding: 0 var(--b-3);
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    background: var(--zemin);
+    color: var(--metin);
+    font: inherit;
+    font-size: var(--yazi-m);
+}
+
+.alan input:hover,
+.alan select:hover {
+    border-color: var(--metin-2);
+}
+
+.alan input::placeholder {
+    color: var(--metin-2);
+}
+
+.alan .input-validation-error {
+    border-color: var(--hata);
+}
+
+fieldset:disabled .alan input,
+fieldset:disabled .alan select {
+    background: var(--zemin-2);
+    color: var(--metin-2);
+}
+
+.alan-hata,
+.hata-ozeti {
+    font-size: var(--yazi-s);
+    color: var(--hata);
+}
+
+.hata-ozeti ul {
+    margin: var(--b-3) 0 0;
+    padding-left: var(--b-4);
+}

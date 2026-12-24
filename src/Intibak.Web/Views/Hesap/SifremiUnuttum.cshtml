@@ -1,0 +1,33 @@
+@model SifreYenilemeIstekModeli
+@{
+    ViewData["Title"] = "Şifremi Unuttum";
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="sifre-baslik">
+    <div class="giris-logo">
+        <img src="~/img/logo-renkli.jpg" alt="Selçuk Üniversitesi logosu" width="135" height="135" asp-append-version="true" />
+    </div>
+
+    <h1 id="sifre-baslik" class="giris-baslik">Selçuk Üniversitesi</h1>
+    <p class="giris-alt-baslik">Şifre yenileme</p>
+
+    @if (Model.Kullanilabilir)
+    {
+        <form asp-action="SifremiUnuttum" method="post" class="giris-formu">
+            <div asp-validation-summary="ModelOnly" class="giris-hata-ozeti" role="alert"></div>
+            <div class="giris-alan">
+                <label asp-for="Eposta"></label>
+                <input asp-for="Eposta" type="email" autocomplete="email" maxlength="254" required />
+                <span asp-validation-for="Eposta" class="giris-alan-hata"></span>
+            </div>
+            <button type="submit" class="giris-dugme">Yenileme bağlantısı iste</button>
+        </form>
+    }
+    else
+    {
+        <p class="giris-bilgi">E-posta ile şifre yenileme şu anda kullanılamıyor.</p>
+    }
+
+    <a asp-action="Giris" class="giris-baglanti">Giriş ekranına dön</a>
+</section>

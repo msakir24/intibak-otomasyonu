@@ -1,0 +1,12 @@
+@model HazirlaniyorViewModel
+@{
+    ViewData["Title"] = Model.Baslik;
+}
+
+<section class="kap hazirlaniyor" aria-labelledby="sayfa-baslik">
+    <p class="ust-etiket">Hazırlanıyor</p>
+    <h1 id="sayfa-baslik">@Model.Baslik</h1>
+    <p class="hazirlaniyor-metin">@Model.Aciklama</p>
+    <p class="hazirlaniyor-asama">Planlanan aşama: @Model.Asama</p>
+    <a class="metin-baglanti" asp-controller="AnaSayfa" asp-action="Index">Ana sayfaya dön</a>
+</section>

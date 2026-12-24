@@ -1,0 +1,103 @@
+@model YazilarModeli
+@using Intibak.Web.Services.Panel
+@{
+    ViewData["Title"] = "Gelen ve üst yazılar";
+    var yazabilir = !Model.Arsiv && (User.IsInRole(Roller.KomisyonUyesi) || User.IsInRole(Roller.KomisyonBaskani));
+    var gelen = Model.Duzenlenen;
+    var bugun = Model.Bugun.ToString("yyyy-MM-dd");
+    var uygun = Model.Talepler.Where(b => b.UstId == null && (b.Gelen == null || b.Gelen.Id == gelen?.Id)).ToList();
+}
+<section class="kap pnl">
+    <a class="pnl-geri" asp-controller="Basvurular" asp-action="Index" asp-route-donem="@Model.Donem">← Başvurular</a>
+    <h1>Gelen ve üst yazılar</h1>
+    <p class="pnl-alt-baslik">@Model.Ad · @Model.Talepler.Count başvuru</p>
+    @if (Model.Arsiv) { <p class="pnl-not">Arşiv dönemi. Yazılar yalnızca görüntülenebilir.</p> }
+    @if (TempData["Hata"] is string hata) { <p role="alert" class="pnl-islem-hata">@hata</p> }
+    @if (TempData["Bildirim"] is string bildirim) { <p role="status" class="pnl-islem-basarili">@bildirim</p> }
+
+    @if (yazabilir && uygun.Count > 0)
+    {
+        <details open="@(gelen != null)" class="pnl-yazi">
+            <summary>@(gelen == null ? "Gelen yazı kaydet" : "Gelen yazıyı düzenle")</summary>
+            <form asp-action="Gelen" method="post" class="pnl-komisyon-form">
+                <input type="hidden" name="donem" value="@Model.Donem" />
+                <input type="hidden" name="id" value="@(gelen?.Id ?? 0)" />
+                <input type="hidden" name="surum" value="@(gelen == null ? "" : Convert.ToHexString(gelen.Surum))" />
+                <label>Yazı sayısı <input name="sayi" value="@gelen?.Sayi" required maxlength="80" /></label>
+                <label>Gelen yazı tarihi <input type="date" name="tarih" value="@(gelen?.Tarih.ToString("yyyy-MM-dd"))" max="@bugun" required /></label>
+                <fieldset>
+                    <legend>Yazıyla gelen başvurular</legend>
+                    @foreach (var b in uygun)
+                    {
+                        <label class="pnl-secim"><input type="checkbox" name="secim" value="@b.Id" checked="@(b.Gelen != null)" /> @b.No · @b.OgrenciNo · @b.Ad</label>
+                    }
+                </fieldset>
+                <button class="dugme" type="submit">Gelen yazıyı kaydet</button>
+                @if (gelen != null) { <a asp-action="Index" asp-route-donem="@Model.Donem">Vazgeç</a> }
+            </form>
+        </details>
+    }
+
+    <h2>Başvuru grupları</h2>
+    @if (Model.Talepler.Count == 0) { <p class="pnl-bos">Bu dönemde gönderilmiş başvuru yok.</p> }
+    @foreach (var grup in Model.Talepler.GroupBy(b => b.Gelen?.Id))
+    {
+        var y = grup.First().Gelen;
+        <section class="pnl-yazi">
+            <h3 id="grup-@(y?.Id ?? 0)">@(y == null ? "Bireysel başvurular" : $"{y.Tarih:dd.MM.yyyy} · {y.Sayi}") · @grup.Count() başvuru</h3>
+            @if (yazabilir && y != null && grup.All(b => b.UstId == null))
+            {
+                <a asp-action="Index" asp-route-donem="@Model.Donem" asp-route-duzenle="@y.Id" aria-label="Yazıyı düzenle: @y.Sayi">Yazıyı düzenle</a>
+            }
+            @if (yazabilir && grup.Any(b => b.Durum == BasvuruDurumu.KararHazir))
+            {
+                <button type="button" class="pnl-dugme-ikincil" data-grup-sec aria-describedby="grup-@(y?.Id ?? 0)" hidden>Hazır kararları seç</button>
+            }
+            @foreach (var b in grup)
+            {
+                <div class="pnl-yazi-satiri">
+                    @if (yazabilir && b.Durum == BasvuruDurumu.KararHazir)
+                    {
+                        <input type="checkbox" form="ust-yazi" name="secim" value="@($"{b.Id}:{Convert.ToHexString(b.Surum)}")" aria-label="@b.No seç" />
+                    }
+                    <a asp-controller="Basvurular" asp-action="Ayrinti" asp-route-id="@b.Id">@b.No</a>
+                    <span>@b.OgrenciNo · @b.Ad</span>
+                    <span class="pnl-durum @BasvuruPaneliGorunumu.DurumSinifi(b.Durum)">@BasvuruPaneliGorunumu.DurumAdi(b.Durum)</span>
+                    @if (b.UstId != null) { <a asp-action="Pdf" asp-route-id="@b.UstId">Üst yazı #@b.UstId (PDF)</a> }
+                </div>
+            }
+        </section>
+    }
+    @if (yazabilir && Model.Talepler.Any(b => b.Durum == BasvuruDurumu.KararHazir))
+    {
+        <h2>Üst yazı hazırla</h2>
+        <p class="pnl-not">Yukarıdan kararları seçin. Kaydedince seçilen kararlar ve ilgili gelen yazılar düzenlemeye kapanır.</p>
+        <form id="ust-yazi" asp-action="Hazirla" method="post" class="pnl-suzgec">
+            <input type="hidden" name="donem" value="@Model.Donem" />
+            <label class="pnl-alan">Toplantı tarihi <input type="date" name="toplanti" max="@bugun" required /></label>
+            <label class="pnl-alan">Toplantı saati <input type="time" name="saat" required /></label>
+            <label class="pnl-alan">Yazı tarihi <input type="date" name="tarih" value="@bugun" max="@bugun" required /></label>
+            <button type="submit" class="dugme">Üst yazıyı ve ekleri kaydet</button>
+        </form>
+    }
+    @if (Model.UstYazilar.Count > 0) { <h2>Kaydedilen üst yazılar</h2> }
+    @foreach (var y in Model.UstYazilar)
+    {
+        <div class="pnl-yazi">
+            <a id="ust-yazi-@y.Id" asp-action="Pdf" asp-route-id="@y.Id">Üst yazı #@y.Id · @y.Tarih.ToString("dd.MM.yyyy") · @y.EkSayisi ek (PDF)</a>
+            @if (y.Gonderildi != null) { <p>Dekanlığa gönderildi</p> }
+            else if (yazabilir)
+            {
+                <form asp-action="Gonderildi" method="post" class="pnl-komisyon-form">
+                    <input type="hidden" name="donem" value="@Model.Donem" />
+                    <input type="hidden" name="id" value="@y.Id" />
+                    <label class="pnl-secim"><input type="checkbox" name="onay" value="true" required /> EBYS üzerinden dekanlığa gönderdim.</label>
+                    <button type="submit" class="pnl-dugme-ikincil" aria-describedby="ust-yazi-@y.Id">Gönderildi olarak işaretle</button>
+                </form>
+            }
+        </div>
+    }
+</section>
+@section Scripts {
+    <script src="~/js/yazilar.js" asp-append-version="true"></script>
+}

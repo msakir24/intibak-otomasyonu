@@ -1,0 +1,21 @@
+﻿@* Genel yerleşim. Öğrenci headbar'ı ve iletiler paneli Aşama 2'de eklenecek. *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · İntibak Otomasyonu</title>
+    <partial name="_TemaBaslangic" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+    <main id="icerik" tabindex="-1">
+        @RenderBody()
+    </main>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

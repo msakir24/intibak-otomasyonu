@@ -1,0 +1,212 @@
+@using Intibak.Web.Services.Belgeler
+@inject Microsoft.Extensions.Configuration.IConfiguration Yapilandirma
+@inject IBelgeKontrolu BelgeKontrolu
+@model BelgelerViewModel
+@{
+    ViewData["Title"] = "Muafiyet başvurusu · Belgeler";
+    var otomatikKontrol = BelgeKontrolAyarlari.EtkinMi(Yapilandirma, BelgeKontrolu);
+    var yuklenen = TempData["BelgeYuklendi"] as string;
+    var hata = TempData["BelgeHatasi"] as string;
+    var silinen = TempData["BelgeSilindi"] as string;
+    var dersIletisi = TempData["DersEklendi"] is string e ? $"{e} dersi eklendi."
+        : TempData["DersGuncellendi"] is string g ? $"{g} dersi güncellendi."
+        : TempData["DersSilindi"] is string s ? $"{s} dersi silindi." : null;
+
+    static string Boyut(long bayt) => bayt >= 1024 * 1024
+        ? $"{bayt / (1024d * 1024):0.0} MB"
+        : $"{Math.Max(1, bayt / 1024)} KB";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Muafiyet başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        @if (yuklenen is not null)
+        {
+            <p class="bsv-durum" role="status">“@yuklenen” yüklendi.</p>
+        }
+        else if (dersIletisi is not null)
+        {
+            <p class="bsv-durum" role="status">@dersIletisi</p>
+        }
+        else if (silinen is not null)
+        {
+            <p class="bsv-durum" role="status">“@silinen” silindi.</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="_BasvuruYan" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <h2 class="bsv-adim-baslik">2. Belgeler ve dersler</h2>
+            <ul class="bsv-gerekli">
+                <li><strong>Transkript:</strong> öncelikle e-Devlet barkodlu; yoksa kurum onaylı.</li>
+                <li><strong>Ders içerikleri:</strong> muafiyet istediğiniz derslerin içerikleri.</li>
+                <li><strong>Onaylı Türkçe ders içeriği:</strong> yabancı dilde aldığınız dersler için kurum veya noter onaylı.</li>
+            </ul>
+
+            @if (Model.YeniBelgeEklenebilir)
+            {
+                <form asp-action="BelgeYukle" asp-route-id="@Model.Yan.Id" method="post" enctype="multipart/form-data" class="bsv-yukle">
+                    @if (hata is not null)
+                    {
+                        <p id="belge-hatasi" class="hata-ozeti" role="alert">@hata</p>
+                    }
+                    <div class="bsv-alanlar">
+                        <div class="alan">
+                            <label for="belge-turu">Belge türü</label>
+                            <select id="belge-turu" name="tur">
+                                @foreach (var (deger, ad) in BelgeKurallari.OgrenciTurleri)
+                                {
+                                    <option value="@((byte)deger)">@ad</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="alan">
+                            <label for="belge-dosya">Dosya (PDF, en fazla 10 MB)</label>
+                            <input id="belge-dosya" name="dosya" type="file" accept=".pdf,application/pdf" required aria-describedby="@(hata is null ? null : "belge-hatasi")" />
+                        </div>
+                    </div>
+                    <div class="bsv-alt">
+                        <button type="submit" class="dugme">Yükle</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="bsv-not">Bir başvuruya en fazla @BelgeKurallari.EnFazlaBelgeSayisi belge yüklenebilir. Yeni belge için önce bir belgeyi silin.</p>
+            }
+
+            <h2 class="bsv-bolum">Yüklenen belgeler</h2>
+            @if (Model.Belgeler.Count == 0)
+            {
+                <p class="bsv-not bsv-bos-not">Henüz belge yüklemediniz.</p>
+            }
+            else
+            {
+                <table class="bsv-tablo">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tür</th>
+                            <th scope="col">Dosya</th>
+                            <th scope="col">Boyut</th>
+                            <th scope="col">Yüklenme</th>
+                            @if (otomatikKontrol) { <th scope="col">Kontrol</th> }
+                            <th scope="col"><span class="gorunmez">İşlemler</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.Belgeler)
+                        {
+                            <tr>
+                                <td>@b.Tur</td>
+                                <td class="bsv-dosya-adi">@b.Ad</td>
+                                <td class="sayisal">@Boyut(b.Boyut)</td>
+                                <td class="sayisal">@TurkiyeZamani.Yerel(b.YuklenmeZamani).ToString("dd.MM.yyyy HH:mm")</td>
+                                @if (otomatikKontrol) { <td class="bsv-kontrol">@b.Kontrol</td> }
+                                <td class="bsv-islem">
+                                    <a class="metin-baglanti" asp-action="Belge" asp-route-id="@Model.Yan.Id" asp-route-belgeId="@b.Id" aria-label="İndir: @b.Ad">İndir</a>
+                                    <form asp-action="BelgeSil" asp-route-id="@Model.Yan.Id" asp-route-belgeId="@b.Id" method="post" class="bsv-satir-sil">
+                                        <button type="submit" class="bsv-metin-dugme" aria-label="@b.Ad belgesini sil">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <h2 class="bsv-bolum" id="dersler">Transkriptteki dersler</h2>
+            <p class="bsv-not bsv-bos-not">Transkriptinizdeki dersleri kodu, adı, kredisi, AKTS'si ve harf notuyla girin. Hangi bölüm dersine karşılık geleceğine komisyon karar verir.</p>
+
+            @if (Model.Dersler.Count > 0)
+            {
+                <table class="bsv-tablo bsv-ders-tablo">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kod</th>
+                            <th scope="col">Ders</th>
+                            <th scope="col">Kredi</th>
+                            <th scope="col">AKTS</th>
+                            <th scope="col">Haftalık saat</th>
+                            <th scope="col">Not</th>
+                            <th scope="col">İçerik belgesi</th>
+                            <th scope="col"><span class="gorunmez">İşlemler</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Dersler)
+                        {
+                            <tr>
+                                <td class="sayisal">@d.Kod</td>
+                                <td>@d.Ad@(d.YabanciDil ? " · yabancı dil" : "")</td>
+                                <td class="sayisal">@d.Kredi</td>
+                                <td class="sayisal">@(d.Akts ?? "—")</td>
+                                <td class="sayisal">@(d.HaftalikSaat ?? "—")</td>
+                                <td class="sayisal">@d.HarfNotu</td>
+                                <td class="bsv-dosya-adi">@(d.IcerikBelgesi ?? "Seçilmedi")</td>
+                                <td class="bsv-islem">
+                                    <a class="metin-baglanti" asp-action="DersDuzenle" asp-route-id="@Model.Yan.Id" asp-route-dersId="@d.Id" aria-label="Düzenle: @d.Kod dersi">Düzenle</a>
+                                    <form asp-action="DersSil" asp-route-id="@Model.Yan.Id" asp-route-dersId="@d.Id" method="post" class="bsv-satir-sil">
+                                        <button type="submit" class="bsv-metin-dugme" aria-label="@d.Kod dersini sil">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (Model.Oneriler.Count > 0)
+            {
+                <h3 class="bsv-alt-baslik">Transkriptten okunan satırlar (öneri)</h3>
+                <p class="bsv-not">Satırlar PDF'ten otomatik okundu ve yanlış olabilir. Bir satırı forma aktarın, belgenizle karşılaştırıp eksikleri tamamlayın ve “Dersi ekle” ile onaylayın.</p>
+                <table class="bsv-tablo">
+                    <thead>
+                        <tr><th scope="col">Kod</th><th scope="col">Ders</th><th scope="col">Kredi</th><th scope="col">AKTS</th><th scope="col">Not</th><th scope="col"><span class="gorunmez">İşlem</span></th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Oneriler.Count; i++)
+                        {
+                            var o = Model.Oneriler[i];
+                            <tr>
+                                <td class="sayisal">@o.Kod</td>
+                                <td>@o.Ad</td>
+                                <td class="sayisal"><span class="bsv-belge-etiketi">Kredi: </span>@(o.Kredi is { } k ? DersKurallari.Yaz(k) : "—")</td>
+                                <td class="sayisal"><span class="bsv-belge-etiketi">AKTS: </span>@(o.Akts is { } a ? DersKurallari.Yaz(a) : "—")</td>
+                                <td class="sayisal"><span class="bsv-belge-etiketi">Not: </span>@DersKurallari.Ad(o.HarfNotu)</td>
+                                <td class="bsv-islem"><a class="metin-baglanti" asp-action="Belgeler" asp-route-id="@Model.Yan.Id" asp-route-oneri="@i" asp-fragment="dersler" aria-label="Forma aktar: @o.Kod">Forma aktar</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (Model.YeniDersEklenebilir)
+            {
+                <form asp-action="DersEkle" asp-route-id="@Model.Yan.Id" asp-fragment="dersler" method="post" novalidate class="bsv-ders-formu">
+                    <h3 class="bsv-alt-baslik">Ders ekle</h3>
+                    <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+                    <span asp-validation-for="DersFormu" class="alan-hata"></span>
+                    <partial name="_DersAlanlari" for="DersFormu" view-data='new ViewDataDictionary(ViewData) { ["IcerikBelgeleri"] = Model.IcerikBelgeleri }' />
+                    <div class="bsv-alt">
+                        <button type="submit" class="dugme">Dersi ekle</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="bsv-not">Bir başvuruya en fazla @DersKurallari.EnFazlaDersSayisi ders girilebilir.</p>
+            }
+
+            <div class="bsv-alt">
+                <a class="ikincil-baglanti" asp-action="Talep" asp-route-id="@Model.Yan.Id">3. adım: Muafiyet talebi</a>
+            </div>
+        </div>
+    </div>
+</section>

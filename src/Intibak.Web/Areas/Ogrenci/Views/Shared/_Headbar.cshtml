@@ -1,0 +1,100 @@
+@{
+    // Ad soyad ve öğrenci no oturumdaki kullanıcıdan. GANO öğrenci bilgi sisteminden (ÖBİS) gelir; kaynak kayıtlı değilse
+    // (şimdilik böyle) ya da değer yoksa/geçersizse GANO alanı hiç çizilmez.
+    var ogrenci = Intibak.Web.Services.Yetkilendirme.OturumOgrencisi.Ozet(User);
+    var bilgiKaynagi = Context.RequestServices.GetService(typeof(Intibak.Web.Services.Obis.IOgrenciBilgiKaynagi))
+        as Intibak.Web.Services.Obis.IOgrenciBilgiKaynagi;
+    var gano = await Intibak.Web.Services.Obis.GanoGosterimiHazirlayici.HazirlaAsync(
+        bilgiKaynagi, ogrenci.OgrenciNo, Context.RequestAborted);
+    var etkin = ViewContext.RouteData.Values["controller"] as string;
+    bool Etkin(string controller) => string.Equals(controller, etkin, StringComparison.OrdinalIgnoreCase);
+}
+
+@*
+  Simgeler: Lucide (ISC lisansı, lucide.dev) çizgi dilinde — güneş, moon, log-out, chevron-down; satır içi SVG.
+  Tema düğmesi GEÇERLİ temayı gösterir: açık temada güneş, koyu temada ay (görünürlük layout.css'te).
+  Erişilebilir ad ve ipucu ise yapılacak işi söyler ("Koyu temaya geç" / "Açık temaya geç").
+  Hepsi aynı setten, 24'lük ızgara, 1.75 çizgi kalınlığı. Paket bağımlılığı yok.
+*@
+<header class="ust">
+    <div class="kap ust-ic">
+        <nav class="ust-menu" aria-label="Ana menü">
+            <ul>
+                <li>
+                    <a class="ust-menu-oge" asp-area="Ogrenci" asp-controller="AnaSayfa" asp-action="Index"
+                       aria-current="@(Etkin("AnaSayfa") ? "page" : null)">Ana Sayfa</a>
+                </li>
+                <li>
+                    <a class="ust-menu-oge" asp-area="Ogrenci" asp-controller="Mufredat" asp-action="Index"
+                       aria-current="@(Etkin("Mufredat") ? "page" : null)">Müfredat</a>
+                </li>
+                @* Açılır menü: başvuru listesi ile iki modülün (muafiyet, yaz okulu) yeni başvuru girişlerini toplar. *@
+                <li class="acilir" data-acilir>
+                    <button type="button" class="ust-menu-oge @(Etkin("Basvurularim") || Etkin("YazOkulu") ? "etkin" : null)"
+                            aria-expanded="false" aria-controls="basvuru-alt-menu" data-acilir-dugme
+                            aria-current="@(Etkin("Basvurularim") || Etkin("YazOkulu") ? "true" : null)">
+                        Başvurularım
+                        <svg class="yon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+                    <ul id="basvuru-alt-menu" class="alt-menu" hidden>
+                        <li><a asp-area="Ogrenci" asp-controller="Basvurularim" asp-action="Index">Tüm başvurularım</a></li>
+                        <li><a asp-area="Ogrenci" asp-controller="Basvurularim" asp-action="Yeni">Yeni muafiyet başvurusu</a></li>
+                        <li><a asp-area="Ogrenci" asp-controller="Basvurularim" asp-action="YazOkulu">Yaz okulu başvurusu</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a class="ust-menu-oge" asp-area="Ogrenci" asp-controller="Belgelerim" asp-action="Index"
+                       aria-current="@(Etkin("Belgelerim") ? "page" : null)">Belgelerim</a>
+                </li>
+                <li>
+                    <a class="ust-menu-oge" asp-area="Ogrenci" asp-controller="Profilim" asp-action="Index"
+                       aria-current="@(Etkin("Profilim") ? "page" : null)">Profilim</a>
+                </li>
+            </ul>
+        </nav>
+
+        <a class="ust-kimlik" asp-area="Ogrenci" asp-controller="AnaSayfa" asp-action="Index">
+            <img src="~/img/logo-renkli.jpg" alt="Selçuk Üniversitesi" width="44" height="44" asp-append-version="true" />
+            <span>Teknoloji Fakültesi</span>
+        </a>
+
+        <div class="ust-sag">
+            <div class="ust-ogrenci">
+                <span class="ust-ogrenci-ad">@ogrenci.AdSoyad</span>
+                <span class="ust-ogrenci-bilgi sayisal">
+                    @ogrenci.OgrenciNo
+                    @if (gano is not null)
+                    {
+                        <span aria-hidden="true">·</span>
+                        <text>GANO @gano.Deger</text>
+                        <span aria-hidden="true">·</span>
+                        <text>@gano.Kaynak</text>
+                    }
+                </span>
+            </div>
+
+            <button type="button" class="ust-simge" data-tema-degistir aria-label="Koyu temaya geç" data-ipucu="Koyu temaya geç">
+                <svg class="ikon-ay" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                <svg class="ikon-gunes" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.6" />
+                    <path d="M12 2.2v2M12 19.8v2M2.2 12h2M19.8 12h2M5.07 5.07l1.42 1.42M17.51 17.51l1.42 1.42M5.07 18.93l1.42-1.42M17.51 6.49l1.42-1.42" />
+                </svg>
+            </button>
+
+            @* Oturumu kapatır (POST + anti-forgery belirteci). *@
+            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="ust-cikis">
+                <button type="submit" class="ust-simge" aria-label="Çıkış yap" data-ipucu="Çıkış yap">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <path d="m16 17 5-5-5-5" />
+                        <path d="M21 12H9" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>

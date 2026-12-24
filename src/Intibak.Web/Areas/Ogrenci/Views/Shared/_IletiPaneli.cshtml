@@ -1,0 +1,47 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<Intibak.Web.Domain.Kullanici> Kullanicilar
+@inject Intibak.Web.Data.IntibakDbContext Db
+@{
+    var kullaniciId = Kullanicilar.GetUserId(User);
+    var kaynak = Context.RequestServices.GetService(typeof(OgrenciIletiKaynagi)) as OgrenciIletiKaynagi
+        ?? ((kimlik, iptal) => OgrenciIletiVerisi.GetirAsync(Db, kimlik, iptal));
+    var ileti = string.IsNullOrEmpty(kullaniciId) || User.Identity?.IsAuthenticated != true
+        ? null
+        : await kaynak(kullaniciId, Context.RequestAborted);
+}
+
+@* Panelin açma kontrolü: sol kenara sabit dikey sekme. Headbar menüsünün parçası değildir. *@
+<button type="button" class="ileti-sekmesi" aria-controls="ileti-paneli" aria-expanded="false" data-ileti-ac>
+    <span>İletiler</span>
+</button>
+
+<dialog id="ileti-paneli" class="ileti-paneli" aria-labelledby="ileti-baslik">
+  @* İç kap panelin tamamını kaplar; böylece dialog öğesinin kendisine gelen tıklama yalnızca arka plandır. *@
+  <div class="ileti-ic">
+    <div class="ileti-ust">
+        <h2 id="ileti-baslik">İletiler</h2>
+        <button type="button" class="ileti-kapat" data-ileti-kapat>Kapat</button>
+    </div>
+    @if (ileti is null)
+    {
+        <p class="ileti-durum">İletiniz bulunmuyor.</p>
+        <p class="ileti-dipnot">Başvurunuzla ilgili bildirimler burada gösterilecek.</p>
+    }
+    else
+    {
+        <ol class="ileti-liste">
+            <li>
+                <div class="ileti-satir">
+                    <span class="ileti-gonderen">İntibak Otomasyonu</span>
+                    @if (ileti.GonderilmeZamani is { } zaman)
+                    {
+                        <time class="sayisal" datetime="@TurkiyeZamani.Gun(zaman).ToString("yyyy-MM-dd")">@TurkiyeZamani.Tarih(zaman)</time>
+                    }
+                </div>
+                <p class="ileti-konu">Başvurunuz alındı.</p>
+                <p class="ileti-ozet">@ileti.BasvuruNo numaralı muafiyet başvurunuz kaydedildi.</p>
+            </li>
+        </ol>
+        <p class="ileti-dipnot">Başvuru bilgilerinizi <a asp-area="Ogrenci" asp-controller="Basvurularim" asp-action="Index">Başvurularım</a> sayfasından görebilirsiniz.</p>
+    }
+  </div>
+</dialog>

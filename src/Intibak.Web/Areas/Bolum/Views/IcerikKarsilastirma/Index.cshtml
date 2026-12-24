@@ -1,0 +1,132 @@
+@model IcerikKarsilastirmaModeli
+@using Intibak.Web.Services.YapayZeka
+@{
+    ViewData["Title"] = $"İçerik karşılaştırma · {Model.BasvuruNo}";
+    var sonuc = Model.Sonuc;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/icerik-karsilastirma.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <a class="pnl-geri" asp-controller="Basvurular" asp-action="Ayrinti" asp-route-id="@Model.BasvuruId">← Başvuru ayrıntısı</a>
+
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">İçerik karşılaştırma</h1>
+            <p class="pnl-kunye">
+                <span>@Model.AdSoyad</span>
+                <span class="sayisal">@Model.BasvuruNo</span>
+                @if (Model.MufredatAdi is not null) { <span>Müfredat: @Model.MufredatAdi</span> }
+            </p>
+        </div>
+    </div>
+
+    <p class="ik-uyari">Öneri; eşdeğerlik kararı komisyonundur.</p>
+
+    @if (Model.MufredatAdi is null)
+    {
+        <p class="pnl-not pnl-komisyon-uyari">Bu başvuruya müfredat bağlanmamış; karşılaştırılamaz.</p>
+    }
+    else if (Model.Dersler.Count == 0)
+    {
+        <p class="pnl-not pnl-komisyon-uyari">Bu müfredatta içeriği girilmiş ders yok; karşılaştırılamaz.</p>
+    }
+    else if (!Model.KarsilastirmaYapabilir)
+    {
+        <p class="pnl-not pnl-komisyon-uyari">Karşılaştırmayı komisyon üyeleri yapabilir.</p>
+    }
+    else
+    {
+        <div class="ik-duzen">
+            <div class="ik-giris">
+                <form id="karsilastirma" asp-action="Index" asp-route-id="@Model.BasvuruId" method="post" class="pnl-komisyon-form">
+                    <label for="karsi-metin">Karşı dersin içeriği</label>
+                    <textarea id="karsi-metin" name="metin" rows="14" required maxlength="@IcerikKarsilastirmaServisi.EnFazlaMetinUzunlugu"
+                              aria-describedby="karsi-yardim">@Model.Metin</textarea>
+                    <small id="karsi-yardim">Ders içeriği belgesindeki konuları yapıştırın. Metin kaydedilmez.</small>
+                    <label>Konuları gösterilecek bölüm dersi
+                        <select name="secilenDersId">
+                            <option value="">En yakın ders</option>
+                            @foreach (var d in Model.Dersler)
+                            {
+                                <option value="@d.Id" selected="@(d.Id == Model.SecilenDersId)">@d.Kod — @d.Ad</option>
+                            }
+                        </select>
+                    </label>
+                    <button class="dugme" type="submit">Karşılaştır</button>
+                    <small>İlk karşılaştırma bir iki dakika sürebilir.</small>
+                </form>
+
+                @if (Model.Hata is not null) { <p class="pnl-islem-hata" role="alert">@Model.Hata</p> }
+
+                @if (sonuc is not null)
+                {
+                    <section aria-labelledby="en-yakin">
+                        <h2 id="en-yakin" class="pnl-etiket">AI görüşü: en yakın bölüm dersleri</h2>
+                        <ol class="ik-siralama">
+                            @foreach (var d in sonuc.EnYakinlar)
+                            {
+                                <li>
+                                    <span>@d.Kod — @d.Ad</span>
+                                    @if (d.Id == sonuc.Secilen.Id)
+                                    {
+                                        <strong>Gösteriliyor</strong>
+                                    }
+                                    else
+                                    {
+                                        <button class="pnl-dugme-ikincil" type="submit" form="karsilastirma" name="onerilenDersId" value="@d.Id"
+                                                aria-label="Konuları göster: @d.Kod">Konuları göster</button>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+            </div>
+
+            <section class="ik-sonuc" aria-labelledby="konular">
+                <h2 id="konular" class="pnl-etiket">AI görüşü: konu karşılaştırması</h2>
+                @if (sonuc is null)
+                {
+                    <p class="pnl-bos">İçeriği yapıştırıp karşılaştırın; bölüm dersinin her konusunun yanında metindeki en yakın konu görünür.</p>
+                }
+                else
+                {
+                    <h3 class="pnl-eslestirme-baslik">@sonuc.Secilen.Kod — @sonuc.Secilen.Ad</h3>
+                    <p class="pnl-not">Her konunun yanında metindeki en yakın konu yazılır; bu, konunun karşılandığı anlamına gelmez.</p>
+                    @if (sonuc.KonularKisaltildi)
+                    {
+                        <p class="pnl-islem-uyari">Konu sayısı fazla; ilk @IcerikKarsilastirmaServisi.EnFazlaKonu konu karşılaştırıldı.</p>
+                    }
+                    @if (sonuc.Konular.Count == 0)
+                    {
+                        <p class="pnl-bos">Metinlerden konu ayrılamadı.</p>
+                    }
+                    else
+                    {
+                        <div class="pnl-tablo-kap">
+                            <table class="pnl-tablo ik-tablo">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Bölüm dersindeki konu</th>
+                                        <th scope="col">Metindeki en yakın konu</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var k in sonuc.Konular)
+                                    {
+                                        <tr>
+                                            <td>@k.BolumKonusu</td>
+                                            <td>@k.KarsiKonu</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+    }
+</section>

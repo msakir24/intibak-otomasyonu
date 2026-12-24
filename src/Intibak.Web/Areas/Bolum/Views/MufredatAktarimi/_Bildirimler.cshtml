@@ -1,0 +1,24 @@
+@model IReadOnlyList<AktarimBildirimSatiri>
+<div class="pnl-tablo-kap">
+    <table class="pnl-tablo">
+        <thead>
+            <tr>
+                <th scope="col">Sayfa</th>
+                <th scope="col" class="sag">Satır</th>
+                <th scope="col">Sütun</th>
+                <th scope="col">Açıklama</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td>@b.Sayfa</td>
+                    <td class="sayi sag">@(b.Satir?.ToString() ?? "—")</td>
+                    <td>@(b.Sutun ?? "—")</td>
+                    <td class="mfy-mesaj">@b.Mesaj</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

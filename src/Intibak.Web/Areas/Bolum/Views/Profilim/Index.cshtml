@@ -1,0 +1,42 @@
+@using Intibak.Web.ViewModels
+@model PersonelOzetViewModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/profilim.css" asp-append-version="true" />
+}
+
+<section class="kap profil" aria-labelledby="sayfa-baslik">
+    <header class="profil-ust">
+        <h1 id="sayfa-baslik">Profilim</h1>
+    </header>
+
+    <div class="profil-duzen">
+        <div class="profil-kayit">
+            <h2>Hesap bilgileri</h2>
+            <dl>
+                <div>
+                    <dt>Ad soyad</dt>
+                    <dd>@Model.AdSoyad</dd>
+                </div>
+                <div>
+                    <dt>Personel numarası</dt>
+                    <dd class="sayisal">@Model.PersonelNo</dd>
+                </div>
+                <div>
+                    <dt>Görev</dt>
+                    <dd>@Model.Rol</dd>
+                </div>
+            </dl>
+            <p class="profil-not">Bu bilgiler hesabınızdan gelir; buradan değiştirilemez.</p>
+        </div>
+
+        <div class="profil-formu">
+            <h2>Parola</h2>
+            <p class="profil-not">Hesabınızın giriş parolasını yenileyebilirsiniz.</p>
+            <a class="dugme profil-parola" asp-area="" asp-controller="Parola" asp-action="Degistir">Parola değiştir</a>
+        </div>
+    </div>
+</section>

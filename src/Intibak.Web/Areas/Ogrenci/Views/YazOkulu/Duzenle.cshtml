@@ -1,0 +1,141 @@
+@using Intibak.Web.Domain
+@model YazGenelViewModel
+@{
+    ViewData["Title"] = "Yaz okulu başvurusu";
+    var saltOkunur = Model.DonemEngeli is not null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Yaz okulu başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak · @Model.Yil yazı</span>
+        <partial name="_Iletiler" />
+        @if (Model.DonemEngeli is { } donemEngeli)
+        {
+            <p class="bsv-uyari" role="status">@donemEngeli</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="~/Areas/Ogrenci/Views/Basvurularim/_BasvuruYan.cshtml" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <h2 class="bsv-adim-baslik">1. Genel bilgiler</h2>
+
+            <dl class="bsv-profilden">
+                <div><dt>Giriş türü</dt><dd>@Model.GirisTuru</dd></div>
+                <div><dt>Öğretim türü</dt><dd>@Model.OgretimTuru</dd></div>
+                <div><dt>Yerleştiğiniz yıl</dt><dd class="sayisal">@Model.YerlestigiYil</dd></div>
+                <div><dt>Programınızın taban puanı</dt><dd class="sayisal">@(Model.TabanPuan ?? "Veri yok")</dd></div>
+            </dl>
+            <p class="bsv-not">Giriş ve öğretim türü <a class="metin-baglanti" asp-controller="Profilim" asp-action="Index">profilinizden</a>, yerleştiğiniz yıl öğrenci numaranızdan, taban puan ÖSYM tablosundan gelir; burada değiştirilemez.
+                @if (Model.EsasDogrulanmali) { <text>Karşılaştırmada hangi yılın puanının esas alınacağı bölümce doğrulanmalıdır.</text> }
+            </p>
+
+            <form asp-action="Duzenle" asp-route-id="@Model.Yan.Id" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+
+                <fieldset class="yzo-grup" disabled="@saltOkunur">
+                    <legend>Staj</legend>
+                    <div class="yzo-uclu">
+                        <div class="alan">
+                            <label asp-for="Form.StajDurumu"></label>
+                            <select asp-for="Form.StajDurumu">
+                                <option value="">Seçin</option>
+                                <option value="@((byte)StajDurumu.Yok)" selected="@(Model.Form.StajDurumu == StajDurumu.Yok)">Yok</option>
+                                <option value="@((byte)StajDurumu.Var)" selected="@(Model.Form.StajDurumu == StajDurumu.Var)">Var</option>
+                            </select>
+                            <span asp-validation-for="Form.StajDurumu" class="alan-hata"></span>
+                        </div>
+                        <div class="alan">
+                            <label asp-for="Form.StajBaslangic"></label>
+                            <input asp-for="Form.StajBaslangic" type="date" asp-format="{0:yyyy-MM-dd}" class="sayisal" />
+                            <span asp-validation-for="Form.StajBaslangic" class="alan-hata"></span>
+                        </div>
+                        <div class="alan">
+                            <label asp-for="Form.StajBitis"></label>
+                            <input asp-for="Form.StajBitis" type="date" asp-format="{0:yyyy-MM-dd}" class="sayisal" />
+                            <span asp-validation-for="Form.StajBitis" class="alan-hata"></span>
+                        </div>
+                    </div>
+                    <p class="bsv-not">Bu yaz stajınız varsa tarihlerini girin; yaz okuluyla çakışıp çakışmadığı kontrol edilir.</p>
+                </fieldset>
+
+                <fieldset class="yzo-grup" disabled="@saltOkunur">
+                    <legend>Önceki yıllarda başka üniversitelerin yaz okullarından aldıklarınız</legend>
+                    <div class="yzo-uclu">
+                        <div class="alan">
+                            <label asp-for="Form.OncekiKredi"></label>
+                            <input asp-for="Form.OncekiKredi" inputmode="decimal" class="sayisal" placeholder="Yoksa 0" />
+                            <span asp-validation-for="Form.OncekiKredi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan">
+                            <label asp-for="Form.OncekiAkts"></label>
+                            <input asp-for="Form.OncekiAkts" inputmode="decimal" class="sayisal" placeholder="Yoksa 0" />
+                            <span asp-validation-for="Form.OncekiAkts" class="alan-hata"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="yzo-grup" disabled="@saltOkunur">
+                    <legend>Bu yaz Selçuk Üniversitesinden alacaklarınız (isteğe bağlı)</legend>
+                    <div class="yzo-uclu">
+                        <div class="alan">
+                            <label asp-for="Form.SuKredi"></label>
+                            <input asp-for="Form.SuKredi" inputmode="decimal" class="sayisal" />
+                            <span asp-validation-for="Form.SuKredi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan">
+                            <label asp-for="Form.SuAkts"></label>
+                            <input asp-for="Form.SuAkts" inputmode="decimal" class="sayisal" />
+                            <span asp-validation-for="Form.SuAkts" class="alan-hata"></span>
+                        </div>
+                    </div>
+                    <p class="bsv-not">Dönemlik sınır, bu dersler ile başvurunuzdaki derslerin toplamına uygulanır.</p>
+                </fieldset>
+
+                <label class="bsv-onay">
+                    <input asp-for="Form.MezuniyetBeyani" disabled="@saltOkunur" />
+                    <span>Bu yaz okulu sonunda mezun olabilecek durumdayım</span>
+                </label>
+                <p class="bsv-not">Bu beyanla ders sınırı @Model.DersSiniri.Normal yerine @Model.DersSiniri.Mezuniyet olur; beyanınız komisyona gösterilir.</p>
+
+                <div class="bsv-alt">
+                    @if (!saltOkunur)
+                    {
+                        <button type="submit" class="dugme">Taslağı kaydet</button>
+                    }
+                    @if (Model.Yan.Adimlar[1].Eylem is { } dersler)
+                    {
+                        <a class="ikincil-baglanti" asp-action="@dersler" asp-route-id="@Model.Yan.Id">2. adım: Almak istenen dersler</a>
+                    }
+                    else
+                    {
+                        @if (!saltOkunur)
+                        {
+                            <p class="bsv-not">Kaydettikten sonra 2. adımda ders ekleyebilirsiniz.</p>
+                        }
+                    }
+                </div>
+            </form>
+
+            <h2 class="bsv-bolum">Transkript</h2>
+            <partial name="_Belgeler" model="Model.Transkript" />
+
+            <form asp-action="Sil" asp-route-id="@Model.Yan.Id" method="post" class="bsv-sil">
+                <h2 class="bsv-bolum">Taslağı sil</h2>
+                <p class="bsv-not">Taslak, dersleriniz ve yüklediğiniz belgeler silinir; bu işlem geri alınamaz. Gönderilmiş başvuru silinemez.</p>
+                <label class="bsv-onay">
+                    <input type="checkbox" name="onay" value="true" />
+                    <span>Taslağın silineceğini anlıyorum</span>
+                </label>
+                <button type="submit" class="bsv-sil-dugme">Taslağı sil</button>
+            </form>
+        </div>
+    </div>
+</section>

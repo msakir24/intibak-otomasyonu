@@ -1,0 +1,90 @@
+@model GonderViewModel
+@{
+    ViewData["Title"] = "Muafiyet başvurusu · Kontrol ve gönder";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Muafiyet başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="_BasvuruYan" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <h2 class="bsv-adim-baslik">4. Kontrol ve gönder</h2>
+
+            @if (Model.Eksikler.Count > 0)
+            {
+                <div class="bsv-eksikler" role="alert">
+                    <h3 class="bsv-alt-baslik">Göndermeden önce tamamlanması gerekenler</h3>
+                    <ul>
+                        @foreach (var e in Model.Eksikler)
+                        {
+                            <li>@e</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <dl class="bsv-ozet">
+                <div><dt>Geldiğiniz üniversite</dt><dd>@Model.GeldigiUniversite</dd></div>
+                <div><dt>Fakülte / program</dt><dd>@Model.GeldigiFakulteProgram</dd></div>
+                <div><dt>Kayıt şekli</dt><dd>@Model.KayitSekli</dd></div>
+                <div><dt>Öğretim türü</dt><dd>@Model.OgretimTuru</dd></div>
+                <div><dt>Talep</dt><dd>@Model.Talep</dd></div>
+                @if (Model.Gerekce is not null)
+                {
+                    <div><dt>Gerekçe</dt><dd class="bsv-uzun-metin">@Model.Gerekce</dd></div>
+                }
+                <div>
+                    <dt>Muafiyet istenen dersler</dt>
+                    <dd>
+                        @if (Model.TalepEdilenDersler.Count == 0) { <text>Yok</text> }
+                        else
+                        {
+                            <ul>@foreach (var d in Model.TalepEdilenDersler) { <li>@d</li> }</ul>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>Belgeler</dt>
+                    <dd>
+                        @if (Model.Belgeler.Count == 0) { <text>Yok</text> }
+                        else
+                        {
+                            <ul>@foreach (var b in Model.Belgeler) { <li>@b</li> }</ul>
+                        }
+                    </dd>
+                </div>
+                <div><dt>Dönem</dt><dd>@Model.Donem (gönderim tarihine göre atanır)</dd></div>
+            </dl>
+
+            <a class="metin-baglanti" asp-action="DilekcePdf" asp-route-id="@Model.Yan.Id">TF-ÖİŞL-03 dilekçe önizlemesini indir (PDF)</a>
+            <p class="bsv-not">T.C. kimlik numaranızı ve imzanızı çıktıda elle doldurun.</p>
+
+            @if (Model.Eksikler.Count == 0)
+            {
+                <form asp-action="Gonder" asp-route-id="@Model.Yan.Id" method="post" class="bsv-gonder">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <p id="onay-hatasi" class="alan-hata" role="alert">Göndermek için bilgilerin doğruluğunu onaylayın.</p>
+                    }
+                    <label class="bsv-onay">
+                        <input type="checkbox" name="onay" value="true" aria-invalid="@(ViewData.ModelState.IsValid ? null : "true")" aria-describedby="@(ViewData.ModelState.IsValid ? null : "onay-hatasi")" />
+                        <span>Yukarıdaki bilgilerin doğru olduğunu onaylıyorum.</span>
+                    </label>
+                    <p class="bsv-not">Gönderdikten sonra başvurunuz ve profiliniz değiştirilemez. Sonuç Fakülte Yönetim Kurulu kararıyla kesinleşir.</p>
+                    <div class="bsv-alt">
+                        <button type="submit" class="dugme">Başvuruyu gönder</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</section>

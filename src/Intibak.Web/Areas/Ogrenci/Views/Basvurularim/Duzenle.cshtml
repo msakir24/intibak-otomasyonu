@@ -1,0 +1,77 @@
+@model BasvuruDuzenleViewModel
+@{
+    ViewData["Title"] = "Muafiyet başvurusu";
+    var kaydedildi = TempData["TaslakKaydedildi"] is true;
+    var silmeOnayiGerekli = TempData["SilmeOnayiGerekli"] is true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Muafiyet başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        @if (kaydedildi)
+        {
+            <p class="bsv-durum" role="status">Taslak kaydedildi.</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="_BasvuruYan" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <form asp-action="Duzenle" asp-route-id="@Model.Yan.Id" method="post" novalidate>
+                <h2 class="bsv-adim-baslik">1. Kayıt bilgileri</h2>
+                <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+
+                <div class="bsv-alanlar">
+                    <div class="alan">
+                        <label asp-for="Form.GeldigiUniversite"></label>
+                        <input asp-for="Form.GeldigiUniversite" autocomplete="off" />
+                        <span asp-validation-for="Form.GeldigiUniversite" class="alan-hata"></span>
+                    </div>
+                    <div class="alan">
+                        <label asp-for="Form.GeldigiFakulteProgram"></label>
+                        <input asp-for="Form.GeldigiFakulteProgram" autocomplete="off" />
+                        <span asp-validation-for="Form.GeldigiFakulteProgram" class="alan-hata"></span>
+                    </div>
+                </div>
+
+                <dl class="bsv-profilden">
+                    <div><dt>Kayıt şekli</dt><dd>@Model.KayitSekli</dd></div>
+                    <div><dt>Öğretim türü</dt><dd>@Model.OgretimTuru</dd></div>
+                </dl>
+                <p class="bsv-not">Kayıt şekli ve öğretim türü profilinizden gelir. Değiştirmek için <a class="metin-baglanti" asp-controller="Profilim" asp-action="Index">profilinizi</a> güncelleyin.</p>
+
+                <div class="bsv-alt">
+                    <button type="submit" class="dugme">Taslağı kaydet</button>
+                    @if (Model.Yan.Adimlar[1].Eylem is { } belgeler)
+                    {
+                        <a class="ikincil-baglanti" asp-action="@belgeler" asp-route-id="@Model.Yan.Id">2. adım: Belgeler</a>
+                    }
+                    else
+                    {
+                        <p class="bsv-not">Kaydettikten sonra 2. adımda belgelerinizi yükleyebilirsiniz.</p>
+                    }
+                </div>
+            </form>
+
+            <form asp-action="Sil" asp-route-id="@Model.Yan.Id" method="post" class="bsv-sil">
+                <h2 class="bsv-bolum">Taslağı sil</h2>
+                <p class="bsv-not">Taslak ve girdiğiniz bilgiler silinir; bu işlem geri alınamaz. Gönderilmiş başvuru silinemez.</p>
+                @if (silmeOnayiGerekli)
+                {
+                    <p id="silme-onayi-hatasi" class="alan-hata" role="alert">Silmek için onay kutusunu işaretleyin.</p>
+                }
+                <label class="bsv-onay">
+                    <input type="checkbox" name="onay" value="true" aria-invalid="@(silmeOnayiGerekli ? "true" : null)" aria-describedby="@(silmeOnayiGerekli ? "silme-onayi-hatasi" : null)" />
+                    <span>Taslağın silineceğini anlıyorum</span>
+                </label>
+                <button type="submit" class="bsv-sil-dugme">Taslağı sil</button>
+            </form>
+        </div>
+    </div>
+</section>

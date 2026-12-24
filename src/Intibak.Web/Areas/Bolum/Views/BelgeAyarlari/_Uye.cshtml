@@ -1,0 +1,21 @@
+@model (KomisyonUyesiForm Uye, int Sira)
+
+<fieldset data-uye class="belge-uye">
+    <legend data-uye-baslik>Üye @(Model.Sira + 1)</legend>
+    <label>Unvan
+        <input name="Uyeler[@Model.Sira].Unvan" data-alan="Unvan" value="@Model.Uye.Unvan" required maxlength="@KomisyonUyesiForm.UnvanSiniri" />
+    </label>
+    <label>Ad soyad
+        <input name="Uyeler[@Model.Sira].AdSoyad" data-alan="AdSoyad" value="@Model.Uye.AdSoyad" required maxlength="@KomisyonUyesiForm.AdSiniri" />
+    </label>
+    <label>E-posta
+        <input type="email" name="Uyeler[@Model.Sira].Eposta" data-alan="Eposta" value="@Model.Uye.Eposta" required maxlength="@KomisyonUyesiForm.EpostaSiniri" />
+    </label>
+    <label>Komisyon görevi
+        <select name="Uyeler[@Model.Sira].Baskan" data-alan="Baskan">
+            <option value="false" selected="@(!Model.Uye.Baskan)">Üye</option>
+            <option value="true" selected="@(Model.Uye.Baskan)">Başkan</option>
+        </select>
+    </label>
+    <button type="button" class="pnl-dugme-ikincil" data-uye-kaldir hidden>Üyeyi kaldır</button>
+</fieldset>

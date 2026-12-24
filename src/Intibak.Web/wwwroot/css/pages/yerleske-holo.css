@@ -1,0 +1,611 @@
+/*
+  Tam ekran holografik geçiş.
+
+  Sayfanın son bölümüdür. Bölüm ≈1,7 ekran boyudur. İçindeki .holo-sabit ekrana yapışır (sticky); kaydırma kilitlenmez.
+    --p (0→1): yaklaşma. Bölümün üst kenarı ekranın altından üstüne gelirken fotoğraf ve ilk katmanlar belirir.
+    --t (0→1): devralma. Sahne yapıştıktan sonraki ~0,55 ekranlık kaydırmada; headbar dahil ekranın tamamını kaplar,
+               holografik model çizilir, cam katmanlar ve metin gelir, bir geçiş çizgisi ekranı aşağıdan yukarı tarar.
+    --te:      --t'nin yumuşatılmış hâli (smoothstep); sahnenin büyümesi yumuşak başlar, yumuşak biter.
+  Devralmadan sonra ~0,15 ekranlık kaydırmayla sayfa biter: son kare tam ekran sahnedir, altında başka bölüm yoktur.
+  Alt kenarda "Teknoloji Fakültesi · İntibak Otomasyonu" satırı (.holo-son) görünür; ortak alt bilgi bu sayfada gizlidir.
+  Değerleri holo.js yazar. JS yoksa ya da azaltılmış hareket tercihinde hepsi 1'dir: sahne son hâliyle durur.
+  Kaydırmaya bağlı değişimler transform/opacity ile yapılır; sürekli hareketler yalnızca .oynat iken çalışır.
+
+  Renkler: kurum laciverti, buz beyazı, kurum sarısı. Neon, mor-mavi degrade, parlama yok.
+*/
+
+.holo {
+    --p: 1;
+    --t: 1;
+    --te: 1;
+    --cizim: clamp(0, calc((var(--t) - 0.3) * 1.9), 1);
+
+    --h-taban: #0A1B31;
+    --h-cizgi: rgba(220, 232, 246, 0.82);
+    --h-cizgi-soluk: rgba(220, 232, 246, 0.28);
+    --h-altin: #E9BC2C;
+    --h-altin-soluk: rgba(233, 188, 44, 0.45);
+    --h-izgara: rgba(160, 196, 238, 0.2);
+
+    position: relative;
+    /*
+      Telefonda adres çubuğu kaydırınca gizlenir ve ekran uzar. Yükseklik en büyük ekran boyuna (lvh) göre verilir;
+      küçük boya (svh) göre verilirse sayfa, sahne ekranı tamamen kaplamadan biter. vh, lvh'yi tanımayan tarayıcılar için.
+    */
+    height: 170vh;
+    height: 170lvh;
+    margin-top: var(--b-9);
+}
+
+.holo-sabit {
+    position: sticky;
+    top: 0;
+    z-index: 30; /* tamamen açıldığında headbar'ın ve iletiler sekmesinin de üstünde */
+    /*
+      En büyük ekran boyu (lvh): telefonda adres çubuğu gizlenip açıldıkça yükseklik değişmez; sahne her an ekranın
+      altına kadar iner (dinamik boy dvh ile çubuk kaybolurken altta boşluk kalıyor ve her karede yeniden yerleşim
+      yapılıyordu). Alttaki içerik, çubuğun kapladığı kısım kadar yukarıda durur (aşağıda --cubuk).
+    */
+    height: 100vh;
+    height: 100lvh;
+    --cubuk: max(0px, 100lvh - 100svh);
+    /* Kap ekran boyudur ama sahne küçükken etrafı boştur: tıklamalar alttaki headbar'a/sayfaya geçer. */
+    pointer-events: none;
+}
+
+/* Sahne yapışıklıktan çıkıp yukarı kayarken sıradan içerik gibi davranır; headbar (z 20) yeniden üstte. */
+.holo.akista .holo-sabit {
+    z-index: 10;
+}
+
+/* Sayfa sahneyle bittiği için sahne headbar'ı örtebilir: klavye odağı headbar'da veya iletiler sekmesindeyken
+   sahne onların altına iner, odaklanan öğe görünür kalır (WCAG 2.4.11). */
+body:has(.ust :focus-visible, .ileti-sekmesi:focus-visible) .holo-sabit {
+    z-index: 10;
+}
+
+/* Sayfanın son satırı: sahne tam ekran olduğunda alt kenarda belirir. Ortak alt bilginin yerini tutar. */
+.holo-son {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--cubuk, 0px); /* telefonda adres çubuğunun altında kalmasın */
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--b-1) var(--b-2);
+    padding: var(--b-4) var(--kenar);
+    font-size: var(--yazi-s);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(233, 238, 245, 0.82);
+    opacity: clamp(0, calc((var(--t) - 0.85) * 6.7), 1);
+    pointer-events: none;
+}
+
+.holo-sahne {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--h-taban);
+    color: #EEF3F9;
+    text-decoration: none;
+    transform: scale(calc(0.82 + 0.18 * var(--te)));
+    will-change: transform; /* kaydırma sırasında büyüme ayrı katmanda: telefonda akıcı */
+    transform-origin: 50% 50%;
+    pointer-events: auto;
+}
+
+.holo-sahne:focus-visible {
+    outline: 2px solid var(--h-altin);
+    outline-offset: -6px;
+}
+
+.holo-katman {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ---------- Gerçek fotoğraf ---------- */
+
+.holo-foto {
+    opacity: clamp(0, calc(0.15 + var(--p) * 0.85), 1);
+}
+
+.holo-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    filter: saturate(0.85) contrast(1.05);
+    /* Devralma sırasında hafifçe uzaklaşır: sahne büyürken fotoğraf geri çekilir, derinlik hissi */
+    transform: scale(calc(1.14 - 0.1 * var(--te)));
+}
+
+/* Lacivert ton: fotoğrafı holografik sahnenin zeminine çevirir; kenarlar daha koyu (vinyet) */
+.holo-ton {
+    background:
+        radial-gradient(120% 90% at 50% 40%, rgba(10, 27, 49, 0.15) 0%, rgba(10, 27, 49, 0.7) 70%, rgba(7, 20, 38, 0.92) 100%),
+        linear-gradient(to top, rgba(7, 20, 38, 0.85), rgba(7, 20, 38, 0) 55%);
+    opacity: clamp(0.35, calc(0.35 + var(--t) * 0.65), 1);
+}
+
+/* ---------- Izgara zemini (perspektif) ---------- */
+
+.holo-izgara {
+    top: auto;
+    height: 44%;
+    perspective: 700px;
+    opacity: clamp(0, calc((var(--t) - 0.15) * 2), 1);
+}
+
+.holo-izgara::before {
+    content: "";
+    position: absolute;
+    left: -40%;
+    right: -40%;
+    top: 0;
+    bottom: -30%;
+    transform-origin: 50% 0;
+    transform: rotateX(64deg);
+    background:
+        repeating-linear-gradient(90deg, var(--h-izgara) 0 1px, transparent 1px 72px),
+        repeating-linear-gradient(0deg, var(--h-izgara) 0 1px, transparent 1px 72px);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+
+/* ---------- Işık konisi ---------- */
+
+.holo-koni {
+    opacity: clamp(0, calc((var(--t) - 0.3) * 2), 1);
+    background: linear-gradient(to top, rgba(220, 232, 246, 0.16), rgba(220, 232, 246, 0.04) 55%, transparent 80%);
+    clip-path: polygon(38% 100%, 62% 100%, 86% 10%, 14% 10%);
+}
+
+/* ---------- Holografik model ---------- */
+
+.holo-yapi {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 8% 6% 9%;
+    perspective: 1400px;
+    transform: translateY(calc((1 - var(--t)) * 60px));
+}
+
+.holo-yapi-ic {
+    position: relative;
+    width: min(100%, 1120px);
+    transform-style: preserve-3d;
+    transform: rotateX(4deg);
+}
+
+.holo-yapi svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.holo-yapi .uzak {
+    display: none; /* fotoğrafta gerçek ufuk çizgisi var */
+}
+
+.holo-yapi .cizgi {
+    stroke: var(--h-cizgi);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--cizim));
+    vector-effect: non-scaling-stroke;
+}
+
+.holo-yapi .cizgi.altin {
+    stroke: var(--h-altin);
+    stroke-width: 1.7;
+}
+
+.holo-yapi .bant {
+    opacity: clamp(0, calc((var(--t) - 0.65) * 3), 1);
+}
+
+.holo-yapi .bant path {
+    stroke: var(--h-cizgi-soluk);
+    stroke-width: 1;
+    stroke-dasharray: 10 6;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Pencere ve cam kayıtları gibi ince ayrıntılar: ana çizgilerden sonra, soluk ve kesintisiz belirir. */
+.holo-yapi .pencere {
+    opacity: clamp(0, calc((var(--t) - 0.6) * 2.5), 1);
+}
+
+.holo-yapi .pencere path {
+    stroke: rgba(220, 232, 246, 0.42); /* bant çizgilerinden (0,28) belirgin: pencere düzeni cepheyi tanıtır */
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Modeli dikey tarayan ince çizgi (yalnızca .oynat iken) */
+.holo-tarama {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 4%;
+    bottom: 6%;
+    overflow: hidden;
+}
+
+.holo-tarama::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--h-altin-soluk) 20%, rgba(220, 232, 246, 0.6) 50%, var(--h-altin-soluk) 80%, transparent) top / 100% 2px no-repeat;
+    opacity: 0;
+}
+
+/* ---------- Saydam cam plakalar ---------- */
+
+.holo-camlar {
+    opacity: clamp(0, calc((var(--t) - 0.5) * 2.5), 1);
+    transform: translateY(calc((1 - var(--t)) * -70px));
+}
+
+.cam {
+    position: absolute;
+    border: 1px solid var(--h-cizgi-soluk);
+    border-top-color: var(--h-altin-soluk);
+    background: linear-gradient(140deg, rgba(220, 232, 246, 0.09), rgba(220, 232, 246, 0.015) 60%);
+}
+
+.cam::before,
+.cam::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--h-cizgi);
+    border-style: solid;
+}
+
+.cam::before {
+    left: -1px;
+    top: -1px;
+    border-width: 1px 0 0 1px;
+}
+
+.cam::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1px 1px 0;
+}
+
+.cam-1 { left: 6%;  top: 14%; width: 14%; height: 17%; }
+.cam-2 { right: 5%; top: 11%; width: 11%; height: 22%; }
+.cam-3 { left: 30%; top: 70%; width: 8%;  height: 10%; }
+.cam-4 { right: 12%; top: 62%; width: 10%; height: 10%; }
+
+/* ---------- Işık kırılması bandı (yalnızca .oynat iken hareket eder) ---------- */
+
+.holo-isik {
+    overflow: hidden;
+    opacity: clamp(0, calc((var(--t) - 0.75) * 4), 1);
+}
+
+.holo-isik::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 22%;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(233, 188, 44, 0.06) 35%,
+        rgba(220, 232, 246, 0.1) 50%,
+        rgba(233, 188, 44, 0.06) 65%,
+        transparent);
+    transform: translateX(-120%) skewX(-16deg);
+}
+
+/* Satır dokusu: çok ince, sabit */
+.holo-satir {
+    background: repeating-linear-gradient(to bottom, rgba(220, 232, 246, 0.035) 0 1px, transparent 1px 4px);
+    opacity: var(--t);
+}
+
+/* ---------- Geçiş çizgisi: devralma sırasında ekranı aşağıdan yukarı tarar ---------- */
+
+.holo-gecis {
+    top: auto;
+    height: 46%;
+    transform: translateY(calc((1 - var(--t)) * 100% - var(--t) * 120%));
+    opacity: clamp(0, calc(1 - (var(--t) - 0.5) * (var(--t) - 0.5) * 4), 1);
+    background:
+        linear-gradient(to bottom, rgba(233, 188, 44, 0.75), rgba(233, 188, 44, 0) 2px) top / 100% 2px no-repeat,
+        linear-gradient(to bottom, rgba(220, 232, 246, 0.16), transparent 70%);
+}
+
+/* ---------- Metin ---------- */
+
+.holo-metin {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 96px;
+    z-index: 3;
+    display: flex;
+    margin-inline: auto;
+    opacity: clamp(0, calc((var(--t) - 0.72) * 3.6), 1);
+    transform: translateY(calc((1 - var(--t)) * 30px));
+}
+
+/*
+  Cam plaka: sahnedeki tek cam yüzey, işlevi fotoğrafın üzerinde metni okunur kılmak.
+  Bulanıklık ve ince açık kenar; gölge ve parlama yok. backdrop-filter desteklenmezse koyu yarı saydam zemin kalır.
+*/
+.holo-plaka {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--b-2);
+    max-width: 540px;
+    padding: 28px 32px var(--b-5);
+    border: 1px solid rgba(220, 232, 246, 0.16);
+    border-top-color: rgba(220, 232, 246, 0.26);
+    border-radius: var(--kose);
+    background: rgba(9, 22, 42, 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.holo-yer {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--h-altin);
+}
+
+.holo-baslik {
+    font-family: var(--font-baslik);
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+    color: #F4F7FB;
+    max-width: 20ch;
+}
+
+.holo-hedef {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--b-2);
+    font-size: 16px;
+    font-weight: 600;
+    color: #F4F7FB;
+    text-decoration: underline;
+    text-decoration-color: var(--h-altin-soluk);
+    text-underline-offset: 0.3em;
+}
+
+.holo-hedef svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--gecis-kisa);
+}
+
+.holo-sahne:hover .holo-hedef {
+    text-decoration-color: var(--h-altin);
+}
+
+.holo-sahne:hover .holo-hedef svg {
+    transform: translate(2px, -2px);
+}
+
+.holo-not {
+    max-width: 52ch;
+    font-size: 12px;
+    color: rgba(220, 232, 246, 0.66);
+}
+
+/* ---------- Sürekli hareketler: yalnızca sahne açıkken (.oynat) ---------- */
+
+.holo.oynat .holo-yapi-ic {
+    animation: holo-salinim 24s ease-in-out infinite;
+}
+
+.holo.oynat .holo-tarama::before {
+    animation: holo-tara 9s cubic-bezier(.45, 0, .55, 1) 1s infinite;
+}
+
+.holo.oynat .holo-isik::before {
+    animation: holo-isik 15s ease-in-out 1.5s infinite;
+}
+
+.holo.oynat .cam-1 { animation: holo-suzul 17s ease-in-out infinite; }
+.holo.oynat .cam-2 { animation: holo-suzul 21s ease-in-out -6s infinite; }
+.holo.oynat .cam-3 { animation: holo-suzul 15s ease-in-out -3s infinite; }
+.holo.oynat .cam-4 { animation: holo-suzul 19s ease-in-out -9s infinite; }
+
+@keyframes holo-salinim {
+    0%, 100% { transform: rotateX(4deg) rotateY(-2.5deg); }
+    50% { transform: rotateX(4deg) rotateY(2.5deg); }
+}
+
+@keyframes holo-tara {
+    0% { transform: translateY(0); opacity: 0; }
+    12% { opacity: 1; }
+    78% { opacity: 1; }
+    90%, 100% { transform: translateY(100%); opacity: 0; }
+}
+
+@keyframes holo-isik {
+    0% { transform: translateX(-120%) skewX(-16deg); }
+    55%, 100% { transform: translateX(560%) skewX(-16deg); }
+}
+
+@keyframes holo-suzul {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -12px, 0); }
+}
+
+/* ---------- Azaltılmış hareket: geçiş yok, sahne tek ekran ve durağan ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .holo {
+        --p: 1 !important;
+        --t: 1 !important;
+        --te: 1 !important;
+        height: 100dvh;
+    }
+
+    .holo .holo-yapi-ic,
+    .holo .holo-tarama::before,
+    .holo .holo-isik::before,
+    .holo .cam {
+        animation: none !important;
+    }
+
+    .holo-gecis {
+        display: none;
+    }
+}
+
+/*
+  ---------- Geniş ekran (>1200 px): metin solda, model sağda ----------
+  Model, cam plakanın sağ kenarından başlar; ikisi hiçbir genişlikte üst üste binmez. Plakanın sağ kenarı = kap'ın sol
+  boşluğu + kenar + plakanın en geniş hâli (540 px); yüzdeler sahnenin genişliğine göredir. Daha dar ekranda model
+  sağda yeterli yer bulamaz; metin üste, model alta geçer (aşağıda).
+*/
+
+@media (min-width: 1201px) {
+    /* Metnin bulunduğu sol bölge hafifçe koyulaşır; asıl okunabilirliği cam plaka sağlar. */
+    .holo-ton {
+        background:
+            linear-gradient(to right, rgba(7, 20, 38, 0.55) 0%, rgba(7, 20, 38, 0.3) 30%, rgba(7, 20, 38, 0) 52%),
+            radial-gradient(120% 90% at 50% 40%, rgba(10, 27, 49, 0.15) 0%, rgba(10, 27, 49, 0.7) 70%, rgba(7, 20, 38, 0.92) 100%),
+            linear-gradient(to top, rgba(7, 20, 38, 0.85), rgba(7, 20, 38, 0) 55%);
+    }
+
+    .holo-yapi {
+        justify-content: flex-end;
+        padding-left: calc(max(0px, (100% - var(--icerik-genislik) - 2 * var(--kenar)) / 2) + var(--kenar) + 540px + var(--b-6));
+        padding-right: 3%;
+    }
+
+    .holo-koni {
+        clip-path: polygon(56% 100%, 75% 100%, 96% 10%, 35% 10%);
+    }
+
+    .holo-metin {
+        bottom: auto;
+        top: 50%;
+        transform: translateY(calc(-50% + (1 - var(--t)) * 30px));
+    }
+}
+
+/* ---------- Dar ekranlar ---------- */
+
+/*
+  ≤1200 px'te headbar iki satırdır (108 px). Ortadan küçülen sahnenin üst kenarı (ekranın %9'u) bu yüksekliğe
+  ulaşmaz ve sahne (z 30) büyümeye başlamadan menü satırının üstüne biner. Alttan küçülünce boşluk ekranın
+  %18'idir: sahne menüyü yalnızca büyürken, ekranı devralırken örter. Masaüstünde (>1200 px) değişiklik yok.
+*/
+/*
+  ≤1200 px: metin üstte, model altta. Cam plaka sahnenin üst kenarından iner, model alttaki kapanış satırının
+  (.holo-son) üstünde durur; aralarında boşluk kalır, üst üste binmezler. Model, ekran yüksekliğine de sığacak kadar
+  küçülür (alçak ekranlarda plakanın altına taşmasın diye).
+*/
+@media (max-width: 1200px) {
+    .holo-sahne {
+        transform-origin: 50% 100%;
+    }
+
+    .holo-metin {
+        top: var(--b-6);
+        bottom: auto;
+        transform: translateY(calc((1 - var(--t)) * -30px));
+    }
+
+    .holo-yapi {
+        justify-content: center;
+        align-items: flex-end;
+        padding: 0 6% calc(84px + var(--cubuk, 0px));
+    }
+
+    .holo-yapi-ic {
+        width: min(100%, 1120px, (100dvh - 380px) * 2.1);
+        flex: none;
+    }
+
+    /* Metin üstte: üst bölge daha koyu */
+    .holo-ton {
+        background:
+            linear-gradient(to bottom, rgba(7, 20, 38, 0.85) 0%, rgba(7, 20, 38, 0.45) 32%, rgba(7, 20, 38, 0) 55%),
+            radial-gradient(120% 90% at 50% 40%, rgba(10, 27, 49, 0.15) 0%, rgba(10, 27, 49, 0.6) 100%),
+            linear-gradient(to top, rgba(7, 20, 38, 0.8), rgba(7, 20, 38, 0) 40%);
+    }
+
+    .cam-1 { left: 3%; top: auto; bottom: 30%; }
+    .cam-2 { right: 3%; top: auto; bottom: 36%; }
+}
+
+@media (max-width: 700px) {
+    .holo-metin {
+        top: var(--b-5);
+    }
+
+    .holo-yapi {
+        padding: 0 0 calc(96px + var(--cubuk, 0px));
+    }
+
+    /* Telefonda model ekran genişliğinden biraz büyüktür: bina kanatları kenarlarda hafifçe kırpılır, ayrıntılar okunur. */
+    .holo-yapi-ic {
+        width: 118%;
+    }
+
+    /*
+      Telefonda akıcılık: kaydırma boyunca her karede yeniden hesaplanan en ağır iki efekt kaldırılır, görünüm korunur.
+      Fotoğrafın renk filtresi yerine ton katmanı yeterlidir; cam plakanın arka plan bulanıklığı yerine biraz daha koyu
+      yarı saydam zemin kullanılır (metin yine fotoğrafın üzerinde okunur). Fotoğraf ayrı katmanda ölçeklenir.
+    */
+    .holo-foto img {
+        object-position: 50% 55%;
+        filter: none;
+        will-change: transform;
+    }
+
+    .holo-plaka {
+        padding: 20px 20px var(--b-4);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(9, 22, 42, 0.74);
+    }
+
+    .cam-1 { left: 4%; bottom: 34%; width: 30%; height: 10%; }
+    .cam-2 { right: 5%; bottom: 40%; width: 22%; height: 13%; }
+    .cam-3,
+    .cam-4 { display: none; }
+}
+
+@media (max-width: 600px) {
+    /* .sayfa'nın iletiler sekmesi için bıraktığı sol boşluğu sahne için geri alır. */
+    .holo {
+        margin-left: -28px;
+    }
+
+    .holo-metin {
+        padding-left: calc(var(--kenar) + 28px);
+    }
+}

@@ -1,0 +1,255 @@
+1
+00:00:00,102 --> 00:00:05,665
+Bu videoda Selçuk Üniversitesi Teknoloji Fakültesi İntibak Otomasyonunu tanıyacağız.
+
+2
+00:00:06,576 --> 00:00:11,331
+Sistem, ders muafiyeti ve yaz okulu başvurularını tek yerde toplar.
+
+3
+00:00:12,266 --> 00:00:16,630
+Göreceğiniz öğrenci, ders ve belgelerin tamamı örnek veridir.
+
+4
+00:00:17,382 --> 00:00:22,476
+Öğrenciler ve personel aynı ekrandan, kendi numarası ve şifresiyle girer.
+
+5
+00:00:23,426 --> 00:00:27,413
+Sistem herkesi rolüne göre kendi sayfalarına yönlendirir.
+
+6
+00:00:27,565 --> 00:00:30,458
+Önce öğrencinin gördüğü sayfalara bakalım.
+
+7
+00:00:30,910 --> 00:00:34,976
+Ana sayfada muafiyet başvurusunun durumu ve dört adımı yer alır.
+
+8
+00:00:35,913 --> 00:00:38,663
+Altta duyurular ve diğer işlemler bulunur.
+
+9
+00:00:39,015 --> 00:00:42,465
+Müfredat sayfasında bölümün dersleri yarıyıl yarıyıl,
+
+10
+00:00:42,465 --> 00:00:45,189
+kredi ve AKTS bilgileriyle listelenir.
+
+11
+00:00:46,165 --> 00:00:49,084
+Bir dersin içeriği de buradan okunabilir.
+
+12
+00:00:49,837 --> 00:00:53,719
+Profilim sayfasında ad ve numara öğrenci kaydından gelir.
+
+13
+00:00:54,682 --> 00:00:59,281
+Öğrenci yalnızca telefonunu, giriş yılını ve giriş türünü tamamlar.
+
+14
+00:00:59,633 --> 00:01:02,357
+Yeni başvuru, taslak olarak başlar.
+
+15
+00:01:03,294 --> 00:01:07,490
+İlk adımda öğrenci, geldiği üniversiteyi ve programı yazar.
+
+16
+00:01:08,399 --> 00:01:13,518
+Taslak kaydedilir; öğrenci isterse daha sonra kaldığı yerden devam eder.
+
+17
+00:01:14,070 --> 00:01:16,326
+İkinci adımda belgeler yüklenir.
+
+18
+00:01:17,276 --> 00:01:21,263
+Transkript yüklenince sistem belgeyi otomatik kontrol eder.
+
+19
+00:01:22,224 --> 00:01:26,588
+Burada, belgedeki adın öğrenciyle eşleşmediğini fark edip uyarıyor.
+
+20
+00:01:27,601 --> 00:01:32,552
+Bu uyarı başvuruyu engellemez; dikkat edilmesi gereken noktayı gösterir.
+
+21
+00:01:33,004 --> 00:01:37,694
+Transkriptteki dersler de belgeden okunur ve öneri olarak listelenir.
+
+22
+00:01:38,670 --> 00:01:44,245
+Öğrenci satırı forma aktarır, belgesiyle karşılaştırır ve dersi kendisi onaylar.
+
+23
+00:01:45,193 --> 00:01:49,324
+Ders içerikleri de aynı sayfadan yüklenir ve derslere bağlanır.
+
+24
+00:01:49,776 --> 00:01:53,087
+Üçüncü adımda öğrenci, uygun olan tüm derslerden mi,
+
+25
+00:01:53,087 --> 00:01:57,539
+yoksa yalnızca seçtiği derslerden mi muafiyet istediğini belirtir.
+
+26
+00:01:58,091 --> 00:02:01,362
+Son adımda bütün bilgiler tek sayfada özetlenir.
+
+27
+00:02:02,325 --> 00:02:05,270
+Dilekçe, PDF olarak hazır gelir.
+
+28
+00:02:06,218 --> 00:02:09,853
+Öğrenci bilgilerini onaylar ve başvurusunu gönderir.
+
+29
+00:02:10,105 --> 00:02:12,322
+Başvuru artık komisyonda.
+
+30
+00:02:13,285 --> 00:02:17,753
+Öğrenci, sürecin hangi aşamada olduğunu ana sayfasından izler.
+
+31
+00:02:18,405 --> 00:02:21,273
+Şimdi komisyon üyesinin sayfalarına geçelim.
+
+32
+00:02:21,725 --> 00:02:26,480
+Komisyon üyesi, güncel dönemdeki başvuruların sayısını ve durumunu görür.
+
+33
+00:02:27,417 --> 00:02:31,222
+Süresi yaklaşan ve geciken başvurular ayrıca belirtilir.
+
+34
+00:02:31,574 --> 00:02:37,097
+Başvuru listesinde arama yapılabilir; liste, duruma ve süreye göre süzülebilir.
+
+35
+00:02:38,060 --> 00:02:42,607
+Her başvuruda, komisyonun beş iş günlük süresinden kalan gün görünür.
+
+36
+00:02:42,959 --> 00:02:45,709
+Bir başvuru açıldığında transkript dersleri,
+
+37
+00:02:45,709 --> 00:02:49,772
+öğrenci bilgileri ve yüklenen belgeler aynı sayfada yer alır.
+
+38
+00:02:50,124 --> 00:02:53,538
+Üye bir ders seçip yapay zekâ görüşünü isteyebilir.
+
+39
+00:02:54,488 --> 00:02:57,402
+Sistem en yakın bölüm derslerini sıralar;
+
+40
+00:02:57,402 --> 00:03:00,780
+not ve AKTS kurallarını ayrıca kontrol eder.
+
+41
+00:03:01,753 --> 00:03:05,588
+Yapay zekâ modeli uygulamayla aynı bilgisayarda çalışır;
+
+42
+00:03:05,588 --> 00:03:08,371
+ders bilgileri internete gönderilmez.
+
+43
+00:03:09,319 --> 00:03:14,295
+Bu yalnızca bir öneridir. Seçim ve karar komisyonundur.
+
+44
+00:03:14,847 --> 00:03:19,889
+Üye uygun dersi formda seçer, harf notunu belirler ve eşleştirmeyi ekler.
+
+45
+00:03:20,852 --> 00:03:24,006
+Diğer dersler de aynı şekilde tamamlanır.
+
+46
+00:03:24,558 --> 00:03:28,141
+Elden veya resmî yazıyla gelen dilekçeler için komisyon,
+
+47
+00:03:28,141 --> 00:03:30,823
+öğrenci adına da başvuru kaydedebilir.
+
+48
+00:03:31,375 --> 00:03:34,776
+Son olarak komisyon başkanının sayfalarına bakalım.
+
+49
+00:03:35,229 --> 00:03:39,111
+Başkan, üyenin yaptığı bütün değerlendirmeleri yapabilir.
+
+50
+00:03:40,061 --> 00:03:42,945
+Karar tamamlanırken, komisyon notu için kayıtlı
+
+51
+00:03:42,945 --> 00:03:46,080
+kararlardan bir gerekçe taslağı hazırlanabilir.
+
+52
+00:03:47,041 --> 00:03:52,434
+İntibak sınıfını sistem, muaf sayılan AKTS toplamına göre hesaplar.
+
+53
+00:03:52,586 --> 00:03:57,601
+Karar tamamlanınca komisyon kararı, PDF veya Excel olarak indirilir.
+
+54
+00:03:58,154 --> 00:04:02,167
+Kararlar, bu sayfada dekanlığa gidecek üst yazıya eklenir.
+
+55
+00:04:03,130 --> 00:04:06,635
+Sonuç, Fakülte Yönetim Kurulu kararıyla kesinleşir.
+
+56
+00:04:07,187 --> 00:04:10,404
+Üst yazı şablonunu ve komisyonun imza listesini,
+
+57
+00:04:10,404 --> 00:04:13,804
+üye yalnızca görüntüler; başkan düzenleyebilir.
+
+58
+00:04:14,767 --> 00:04:19,548
+Kural ayarları ekranı geçerli sınırları gösterir ve şimdilik salt okunurdur.
+
+59
+00:04:20,100 --> 00:04:24,270
+Yaz okulu dönemini başkan başvuruya açar ve sonuçları yayınlar.
+
+60
+00:04:25,207 --> 00:04:28,752
+Bazı yaz okulu kuralları komisyonun onayını beklediği için,
+
+61
+00:04:28,752 --> 00:04:31,225
+bu modül varsayılan olarak kapalıdır.
+
+62
+00:04:31,777 --> 00:04:35,396
+Özetle, öğrenci başvurusunu tek yerden yapar ve izler;
+
+63
+00:04:35,396 --> 00:04:39,332
+komisyon aynı bilgilerle, kurallara göre değerlendirir.
+
+64
+00:04:40,308 --> 00:04:42,797
+İzlediğiniz için teşekkür ederiz.

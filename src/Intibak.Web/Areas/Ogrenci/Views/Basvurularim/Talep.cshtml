@@ -1,0 +1,84 @@
+@using Intibak.Web.Domain
+@model TalepViewModel
+@{
+    ViewData["Title"] = "Muafiyet başvurusu · Muafiyet talebi";
+    var kaydedildi = TempData["TalepKaydedildi"] is true;
+    var secilenDersler = Model.TalepTuru == MuafiyetTalebiTuru.SecilenDersler;
+    // Hata özeti, ilgili alanla yardımcı teknolojiler için ilişkilendirilir.
+    var turHatali = ViewData.ModelState["talepTuru"]?.Errors.Count > 0;
+    var gerekceHatali = ViewData.ModelState["gerekce"]?.Errors.Count > 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Muafiyet başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        @if (kaydedildi)
+        {
+            <p class="bsv-durum" role="status">Talebiniz kaydedildi.</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="_BasvuruYan" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <form asp-action="Talep" asp-route-id="@Model.Yan.Id" method="post" novalidate>
+                <h2 class="bsv-adim-baslik">3. Muafiyet talebi</h2>
+                <div asp-validation-summary="All" id="talep-hatalari" class="hata-ozeti" role="alert"></div>
+
+                <fieldset class="bsv-secenekler" aria-describedby="@(turHatali ? "talep-hatalari" : null)">
+                    <legend class="gorunmez">Talebiniz</legend>
+                    <label class="bsv-secenek">
+                        <input type="radio" name="talepTuru" value="@((byte)MuafiyetTalebiTuru.TumUygunDersler)"
+                               checked="@(Model.TalepTuru == MuafiyetTalebiTuru.TumUygunDersler)" />
+                        <span>Uygun olan tüm derslerden muaf olmak istiyorum.</span>
+                    </label>
+                    <label class="bsv-secenek">
+                        <input type="radio" name="talepTuru" value="@((byte)MuafiyetTalebiTuru.SecilenDersler)" checked="@secilenDersler" />
+                        <span>Yalnızca seçtiğim derslerden muafiyet istiyorum.</span>
+                    </label>
+                </fieldset>
+                <p class="bsv-not">Derslerinizin hangi bölüm derslerine karşılık geleceğini komisyon belirler. Başarısız (FF, F) derslerden muafiyet istenemez.</p>
+
+                <h3 class="bsv-alt-baslik bsv-talep-baslik">Yalnızca seçtiğim dersler</h3>
+                <p class="bsv-not">Bu seçenekte muafiyet istediğiniz dersleri işaretleyin ve diğerlerinden neden muafiyet istemediğinizi yazın.</p>
+                @if (Model.Dersler.Count == 0)
+                {
+                    <p class="bsv-not">Henüz ders girmediniz. Dersleri 2. adımda girin.</p>
+                }
+                else
+                {
+                    <ul class="bsv-ders-secimi">
+                        @foreach (var d in Model.Dersler)
+                        {
+                            <li>
+                                <label class="bsv-onay">
+                                    <input type="checkbox" name="secilen" value="@d.Id" checked="@d.Secili" disabled="@d.Basarisiz" />
+                                    <span><span class="sayisal">@d.Kod</span> @d.Ad · @d.HarfNotu@(d.Basarisiz ? " · muafiyet istenemez" : "")</span>
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <div class="alan bsv-gerekce">
+                    <label for="gerekce">Diğer derslerden neden muafiyet istemiyorsunuz?</label>
+                    <textarea id="gerekce" name="gerekce" rows="4" aria-invalid="@(gerekceHatali ? "true" : null)" aria-describedby="@(gerekceHatali ? "talep-hatalari" : null)" maxlength="@BasvuruKurallari.GerekceEnUzun">@Model.Gerekce</textarea>
+                </div>
+
+                <div class="bsv-alt">
+                    <button type="submit" class="dugme">Talebi kaydet</button>
+                    @if (Model.TalepTuru is not null)
+                    {
+                        <a class="ikincil-baglanti" asp-action="Gonder" asp-route-id="@Model.Yan.Id">4. adım: Kontrol ve gönder</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

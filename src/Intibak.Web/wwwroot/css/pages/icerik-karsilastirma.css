@@ -1,0 +1,68 @@
+/* İçerik karşılaştırma (AŞ9.2): solda metin kutusu ve sıralama, sağda konu tablosu. Puan, yüzde ve renkli hüküm yoktur. */
+
+.ik-uyari {
+    margin-top: var(--b-4);
+    font-weight: 600;
+}
+
+.ik-duzen {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--b-7);
+    margin-top: var(--b-6);
+}
+
+.ik-giris .pnl-komisyon-form {
+    margin-top: 0;
+}
+
+.ik-giris .dugme {
+    justify-self: start;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.ik-giris section {
+    margin-top: var(--b-6);
+}
+
+.ik-siralama {
+    margin-top: var(--b-2);
+    padding-left: var(--b-5);
+}
+
+.ik-siralama li {
+    padding: var(--b-3) 0;
+    border-bottom: var(--cizgi) solid var(--ayrac);
+}
+
+.ik-siralama li span {
+    margin-right: var(--b-3);
+}
+
+.ik-siralama strong {
+    font-size: var(--yazi-s);
+}
+
+.ik-sonuc .pnl-bos,
+.ik-sonuc .pnl-eslestirme-baslik {
+    margin-top: var(--b-3);
+}
+
+.ik-sonuc .pnl-tablo {
+    margin-top: var(--b-4);
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.ik-tablo td {
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+@media (max-width: 1040px) {
+    .ik-duzen {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

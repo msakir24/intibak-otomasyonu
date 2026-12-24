@@ -1,0 +1,106 @@
+/* Sıfırlama ve temel öğe biçimleri. Sayfa düzeni burada değil, layout.css ve pages/ altında. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* hidden özniteliği, bileşenin kendi display değerinden her zaman üstündür */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--zemin);
+    color: var(--metin);
+    font-family: var(--font-govde);
+    font-size: var(--yazi-m);
+    line-height: var(--satir);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    margin: 0;
+    font-family: var(--font-baslik);
+    font-weight: 600;
+    line-height: var(--satir-baslik);
+}
+
+p {
+    margin: 0;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: var(--lacivert);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    color: var(--lacivert-koyu);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--odak);
+    outline-offset: 2px;
+}
+
+.sayisal {
+    font-variant-numeric: tabular-nums;
+}
+
+.gorunmez {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* "İçeriğe geç" bağlantısı; bütün yerleşimlerde kullanılır. */
+.atla {
+    position: absolute;
+    left: var(--b-4);
+    top: -100px;
+    z-index: 50;
+    padding: var(--b-2) var(--b-3);
+    background: var(--lacivert);
+    color: var(--lacivert-uzerinde);
+}
+
+.atla:focus {
+    top: var(--b-2);
+}
+
+main:focus {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

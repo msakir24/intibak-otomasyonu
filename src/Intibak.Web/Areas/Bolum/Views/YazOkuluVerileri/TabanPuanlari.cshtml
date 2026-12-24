@@ -1,0 +1,123 @@
+@model YazTabanPuanViewModel
+@using Intibak.Web.Services
+@using Intibak.Web.Services.YazOkulu
+@{
+    ViewData["Title"] = "ÖSYM taban puanları";
+    string Degerler<T>(IEnumerable<Intibak.Web.Services.MufredatAktarimi.ListeSecenegi<T>> liste) where T : struct => string.Join(", ", liste.Select(s => s.Ad));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap pnl" aria-labelledby="sayfa-baslik">
+    <div class="pnl-ust">
+        <div>
+            <h1 id="sayfa-baslik">ÖSYM taban puanları</h1>
+            <p class="pnl-alt-baslik">Yaz okulu başvurularındaki taban puan karşılaştırması bu tabloları kullanır</p>
+        </div>
+    </div>
+    <partial name="_YazBolumleri" />
+
+    @if (Model.KoduEksikSinavlar.Count > 0)
+    {
+        <p class="pnl-islem-uyari">Bölümün ÖSYM program kodu tanımlı değil (@string.Join(", ", Model.KoduEksikSinavlar)). Tanımlanana kadar bu girişli öğrencilerde taban puan “kontrol edilemedi” görünür.</p>
+    }
+    @if (Model.Bildirimler.Count > 0)
+    {
+        <div role="alert" class="pnl-islem-hata">
+            <p>Dosya yüklenmedi; hiçbir satır kaydedilmedi:</p>
+            <ul>
+                @foreach (var b in Model.Bildirimler)
+                {
+                    <li>@b</li>
+                }
+            </ul>
+            @if (Model.GosterilmeyenBildirim > 0)
+            {
+                <p>@Model.GosterilmeyenBildirim bildirim daha var.</p>
+            }
+        </div>
+    }
+
+    @if (Model.Tablolar.Count == 0)
+    {
+        <p class="pnl-bos">Yüklenmiş tablo yok.</p>
+    }
+    else
+    {
+        <div class="pnl-tablo-kap">
+            <table class="pnl-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Yıl</th>
+                        <th scope="col">Sınav</th>
+                        <th scope="col">Dosya</th>
+                        <th scope="col" class="sag">Program</th>
+                        <th scope="col">Yüklendi</th>
+                        <th scope="col">Yükleyen</th>
+                        <th scope="col">Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Tablolar)
+                    {
+                        <tr>
+                            <td class="sayi">@t.Yil</td>
+                            <td>@YazOkuluGorunumu.SinavAdi(t.Sinav)</td>
+                            <td>@t.DosyaAdi</td>
+                            <td class="sayi sag">@t.ProgramSayisi</td>
+                            <td class="sayi">@TurkiyeZamani.Tarih(t.YuklenmeZamani)</td>
+                            <td>@t.Yukleyen</td>
+                            <td>@(t.Etkin ? "Kullanılıyor" : "Yenisiyle değiştirildi")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.Yukleyebilir)
+    {
+        <div class="yzo-donem">
+            <div class="yzo-donem-bilgi">
+                <h2>Tablo yükle</h2>
+                <form asp-action="TabanPuaniYukle" method="post" enctype="multipart/form-data" class="pnl-suzgec">
+                    <label class="pnl-alan">Yıl
+                        <input type="number" name="Form.Yil" value="@Model.Form.Yil" required />
+                    </label>
+                    <label class="pnl-alan">Sınav
+                        <select name="Form.Sinav" required>
+                            <option value="">Seçin</option>
+                            @foreach (var s in Enum.GetValues<OsymSinavi>())
+                            {
+                                <option value="@s" selected="@(Model.Form.Sinav == s)">@YazOkuluGorunumu.SinavAdi(s)</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="pnl-alan">CSV dosyası (en fazla 20 MB)
+                        <input type="file" name="dosya" accept=".csv,text/csv" required />
+                    </label>
+                    <button type="submit" class="dugme">Yükle</button>
+                </form>
+                <p class="pnl-not">Aynı yıl ve sınavın önceki tablosu silinmez ancak artık kullanılmaz. Gönderilmiş başvurulardaki puanlar değişmez.</p>
+            </div>
+            <div class="yzo-donem-islem">
+                <h3 class="pnl-etiket">Dosya biçimi</h3>
+                <p class="pnl-not">İlk satırı başlık olan, noktalı virgülle ayrılmış UTF-8 CSV (Excel'de “CSV UTF-8”). Sütunlar adlarıyla bulunur; sıraları önemsizdir:</p>
+                <ul>
+                    @foreach (var sutun in OsymTabanPuanCsv.Sutunlar)
+                    {
+                        <li>@sutun</li>
+                    }
+                </ul>
+                <p class="pnl-not">
+                    Üniversite türü: @Degerler(OsymTabanPuanCsv.UniversiteTurleri).
+                    Puan türü: @Degerler(OsymTabanPuanCsv.PuanTurleri).
+                    Öğretim türü: @Degerler(OsymTabanPuanCsv.OgretimTurleri).
+                    Burs durumu (yalnızca vakıf üniversitesinde): @Degerler(OsymTabanPuanCsv.BursDurumlari).
+                </p>
+            </div>
+        </div>
+    }
+</section>

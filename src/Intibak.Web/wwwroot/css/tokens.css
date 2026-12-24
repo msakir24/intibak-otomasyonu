@@ -1,0 +1,81 @@
+/*
+  Tasarım belirteçleri. Bileşenlerde sabit renk/ölçü yazılmaz; buradaki değişkenler kullanılır.
+  Kaynak: proje notları §4. Lacivert giriş ekranı düğmesinden, sarı logodan ölçüldü.
+*/
+
+:root {
+    /* Yazı tipleri. Dosyalar wwwroot/fonts altında; @font-face tanımları öğrenci ekranları için layout.css'te.
+       Giriş ekranı bu dosyayı da yükler ama kendi sistem fontlarını kullanır. */
+    --font-baslik: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-govde: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+
+    --yazi-xs: 0.75rem;   /* 12 */
+    --yazi-etiket: 0.78125rem; /* 12,5: sarı çizgili küçük büyük harf etiketler */
+    --yazi-s: 0.875rem;   /* 14 */
+    --yazi-ms: 0.9375rem; /* 15: ikincil açıklamalar */
+    --yazi-m: 1rem;       /* 16 */
+    --yazi-ml: 1.125rem;  /* 18: giriş metinleri, ara başlıklar */
+    --yazi-l: 1.25rem;    /* 20 */
+    --yazi-xl: 1.75rem;   /* 28 */
+    --yazi-2xl: 2.5rem;   /* 40 */
+    --satir: 1.6;
+    --satir-baslik: 1.2;
+
+    /* 4 px tabanlı boşluk ölçeği */
+    --b-1: 4px;
+    --b-2: 8px;
+    --b-3: 12px;
+    --b-4: 16px;
+    --b-5: 24px;
+    --b-6: 32px;
+    --b-7: 48px;
+    --b-8: 64px;
+    --b-9: 96px;
+
+    --icerik-genislik: 1440px;
+    --kose: 3px;
+    --cizgi: 1px;
+
+    --gecis-kisa: 150ms ease-out;
+    --gecis-panel: 220ms cubic-bezier(.2, .7, .2, 1);
+
+    /* Açık tema (varsayılan) */
+    color-scheme: light;
+    --zemin: #FFFFFF;
+    --zemin-2: #F5F7FA;
+    --yuzey: #FFFFFF;     /* zeminin üstünde açılan katmanlar: iletiler paneli, açılır menü */
+    --metin: #17202B;
+    --metin-2: #4A5563;
+    --ayrac: #DFE3E8;
+    --lacivert: #0A407A;
+    --lacivert-koyu: #062E5A;
+    --lacivert-uzerinde: #FFFFFF;
+    --sari: #F7C21A;
+    --odak: #E8A300;
+    --hata: #A3261B;
+}
+
+/* Koyu tema: antrasit katmanlar (kullanıcı kararı 27.10.2026; saf siyah yok). Zemin < yüzey < etkileşim alanı.
+   Lacivert bağlantı ve düğme rengi, sarı vurgu rengi olarak kalır. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --zemin: #1E2023;
+    --zemin-2: #2E3136;   /* hover ve vurgulu etkileşim alanları */
+    --yuzey: #25282C;
+    --metin: #E8EAED;
+    --metin-2: #B4B9C0;
+    --ayrac: #3B3F45;
+    --lacivert: #8DB4E8;
+    --lacivert-koyu: #B5CFF2;
+    --lacivert-uzerinde: #15171A;
+    --sari: #F2C230;
+    --odak: #F2C230;
+    --hata: #F08A80;
+}
+
+/* Kurumsal sabitler: temadan bağımsız (ör. giriş ekranı) */
+:root {
+    --kurum-lacivert: #0A407A;
+    --kurum-lacivert-koyu: #083565;
+    --kurum-sari: #F7C21A;
+}

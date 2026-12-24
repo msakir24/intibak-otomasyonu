@@ -1,0 +1,17 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/kurumsal.css" asp-append-version="true" />
+}
+
+<section class="kurumsal" aria-labelledby="hata-baslik">
+    <h1 id="hata-baslik">Bir hata oluştu</h1>
+    <p>İsteğiniz işlenirken beklenmeyen bir sorun oluştu. Lütfen daha sonra yeniden deneyin.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="kurumsal-not">İstek kimliği: <code>@Model.RequestId</code></p>
+    }
+    <p class="kurumsal-donus"><a href="~/">Ana sayfaya dön</a></p>
+</section>

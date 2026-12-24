@@ -1,0 +1,16 @@
+@model OgrenciKayitDurumModeli
+@{
+    ViewData["Title"] = Model.Baslik;
+    Layout = "_LayoutGiris";
+}
+
+<section class="giris-paneli" aria-labelledby="durum-baslik">
+    <partial name="_KayitLogosu" />
+    <h1 id="durum-baslik" class="giris-baslik">@Model.Baslik</h1>
+    <p class="giris-bilgi">@Model.Aciklama</p>
+    @if (Model.YenidenIste)
+    {
+        <a asp-action="Index" class="giris-baglanti">Yeni bağlantı iste</a>
+    }
+    <a asp-controller="Hesap" asp-action="Giris" class="giris-baglanti">Giriş ekranına dön</a>
+</section>

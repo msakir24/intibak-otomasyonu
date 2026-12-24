@@ -1,0 +1,20 @@
+@using Intibak.Web.Services.Panel
+@model BasvuruSuresi
+@{
+    var kalanSure = $"{Model.KalanIsGunu} iş günü kaldı";
+    var (etiket, sinif) = Model.Durum switch
+    {
+        BasvuruSureDurumu.Gecikti => ("Süresi geçti", "pnl-sure-gecikti"),
+        BasvuruSureDurumu.Yaklasiyor => (Model.KalanIsGunu == 0 ? "Bugün son gün" : kalanSure, "pnl-sure-yaklasiyor"),
+        BasvuruSureDurumu.TakvimEksik => ("Tatil takvimi eksik", ""),
+        BasvuruSureDurumu.GelisTarihiBelirsiz => ("Geliş tarihi kontrol edilmeli", ""),
+        _ => (kalanSure, ""),
+    };
+}
+<span class="pnl-sure @sinif">
+    @etiket
+    @if (Model.SonGun is { } sonGun)
+    {
+        <span class="pnl-sure-son-gun">Son gün <time class="sayisal" datetime="@sonGun.ToString("yyyy-MM-dd")">@sonGun.ToString("dd.MM.yyyy")</time></span>
+    }
+</span>

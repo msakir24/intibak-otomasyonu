@@ -1,0 +1,95 @@
+@model BasvuruDegerlendirmeViewModel
+@using Intibak.Web.Services.Komisyon
+@using Intibak.Web.Services.YapayZeka
+@functions {
+    private static readonly System.Globalization.CultureInfo Tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+
+    private static string Sayi(decimal d) => d.ToString("0.##", Tr);
+
+    private string SecimAdresi(EslestirmeOnerisi oneri, params int[] hedefler) =>
+        Url.Action("Ayrinti", "Basvurular", new { id = Model.Basvuru.Id })
+        + "?" + string.Join("&", oneri.Kaynaklar.Select(k => $"kaynak={k.Id}").Concat(hedefler.Select(h => $"hedef={h}")))
+        + "#yeni-eslestirme";
+}
+<section class="pnl-oneri" aria-labelledby="oneri-baslik">
+    <h3 class="pnl-eslestirme-baslik" id="oneri-baslik">AI görüşü · eşleştirme önerisi</h3>
+    <p class="pnl-not">Yapay zekâ en yakın bölüm derslerini sıralar; kural kontrolleri ayrıca yapılır. Seçim ve karar komisyonundur.</p>
+    <form asp-action="EslestirmeOner" asp-route-id="@Model.Basvuru.Id" asp-fragment="oneri-baslik" method="post" class="pnl-komisyon-form">
+        <label>Transkript dersi <select name="kaynakIdleri" multiple required aria-describedby="oneri-kaynak-yardim">
+            @foreach (var s in Model.YeniKaynakSecenekleri) { <option value="@s.Id" selected="@Model.OneriKaynaklari.Contains(s.Id)">@s.Kod — @s.Ad</option> }
+        </select></label>
+        <small id="oneri-kaynak-yardim">Birden çok dersi tek derse saymak için (N:1) Ctrl tuşuyla seçin.</small>
+        <label for="oneri-icerik">Ders içeriği (isteğe bağlı)</label>
+        <textarea id="oneri-icerik" name="icerik" rows="4" maxlength="@IcerikKarsilastirmaServisi.EnFazlaMetinUzunlugu"
+                  aria-describedby="oneri-icerik-yardim">@Model.OneriIcerigi</textarea>
+        <small id="oneri-icerik-yardim">İçerik belgesindeki konuları yapıştırırsanız sıralama ders adı yerine içerikle yapılır. Metin kaydedilmez.</small>
+        <button class="pnl-dugme-ikincil" type="submit">AI görüşünü göster</button>
+        <small>İlk öneri bir iki dakika sürebilir.</small>
+    </form>
+
+    @if (Model.OneriHatasi is not null) { <p class="pnl-islem-hata" role="alert">@Model.OneriHatasi</p> }
+
+    @if (Model.Oneri is { } oneri)
+    {
+        <p class="pnl-eslestirme-ozet" role="status">
+            <strong>@string.Join(" + ", oneri.Kaynaklar.Select(k => $"{k.Kod} — {k.Ad}"))</strong>
+            <span class="sayisal">(@string.Join("; ", oneri.Kaynaklar.Select(k => $"not {Intibak.Web.Services.Panel.BasvuruPaneliGorunumu.NotAdi(k.HarfNotu)}, {Sayi(k.Kredi)} kredi, {(k.Akts is { } a ? Sayi(a) + " AKTS" : k.HaftalikSaat is { } h ? $"AKTS yok, haftalık {h} saat" : "AKTS ve saat yok")}")))</span>
+            için en yakın bölüm dersleri, @(string.IsNullOrWhiteSpace(Model.OneriIcerigi) ? "ders adına" : "içeriğe") göre:
+        </p>
+        <div class="pnl-tablo-kap">
+            <table class="pnl-tablo pnl-oneri-tablo">
+                <thead>
+                    <tr>
+                        <th scope="col">Sıra</th>
+                        <th scope="col">Bölüm dersi (AI görüşü)</th>
+                        <th scope="col" class="sag">Yarıyıl</th>
+                        <th scope="col" class="sag">Kredi</th>
+                        <th scope="col" class="sag">AKTS</th>
+                        <th scope="col">Kural kontrolü</th>
+                        <th scope="col">Seçim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < oneri.Adaylar.Count; i++)
+                    {
+                        var aday = oneri.Adaylar[i];
+                        <tr>
+                            <td class="sayi">@(i + 1)</td>
+                            <td class="pnl-ders-ad">@aday.Ders.Kod — @aday.Ders.Ad</td>
+                            <td class="sayi sag">@(aday.Ders.Yariyil?.ToString() ?? "—")</td>
+                            <td class="sayi sag">@Sayi(aday.Ders.Kredi)</td>
+                            <td class="sayi sag">@Sayi(aday.Ders.Akts)</td>
+                            <td>
+                                @if (aday.Uyarilar.Count == 0)
+                                {
+                                    <span>Not ve AKTS kurallarında engel yok</span>
+                                }
+                                else
+                                {
+                                    <ul class="pnl-kontrol">@foreach (var u in aday.Uyarilar) { <li>@u</li> }</ul>
+                                }
+                                @if (aday.NotOnerisi is { } not) { <small>Kurala göre not: @IntibakKurallari.KararAdi(not)</small> }
+                            </td>
+                            <td><a href="@SecimAdresi(oneri, aday.Ders.Id)" aria-label="@aday.Ders.Kod dersini formda seç">Formda seç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="pnl-not">Sıralama, dersin karşılığı olmasa da en yakın dersleri gösterir. İçerik uygunluğunu komisyon değerlendirir.</p>
+        @if (!string.IsNullOrWhiteSpace(Model.OneriIcerigi))
+        {
+            <p class="pnl-not">İçeriği girilmemiş bölüm dersleri içerik sıralamasına girmez.</p>
+        }
+        @if (oneri.Ciftler.Count > 0)
+        {
+            <p class="pnl-not"><strong>AI görüşü: iki derse saymak için (1:2) AKTS’si yeten adaylar</strong></p>
+            <ul class="pnl-kontrol">
+                @foreach (var c in oneri.Ciftler)
+                {
+                    <li>@c.Birinci.Kod — @c.Birinci.Ad + @c.Ikinci.Kod — @c.Ikinci.Ad <a href="@SecimAdresi(oneri, c.Birinci.Id, c.Ikinci.Id)" aria-label="@c.Birinci.Kod ve @c.Ikinci.Kod derslerini formda seç">Formda seç</a></li>
+                }
+            </ul>
+        }
+    }
+</section>

@@ -1,0 +1,76 @@
+@model BasvurularimViewModel
+@inject Intibak.Web.Services.YazOkulu.YazOkuluModulu yazOkuluModulu
+@{
+    ViewData["Title"] = "Başvurularım";
+    var silindi = TempData["TaslakSilindi"] is true;
+    var gonderildi = TempData["BasvuruGonderildi"] is true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Başvurularım</h1>
+        @if (gonderildi)
+        {
+            <p class="bsv-durum" role="status">Başvurunuz gönderildi. Komisyonun değerlendirmesinden sonra sonuç Fakülte Yönetim Kurulu kararıyla kesinleşir.</p>
+        }
+        else if (silindi)
+        {
+            <p class="bsv-durum" role="status">Taslak silindi.</p>
+        }
+    </header>
+
+    <h2 class="bsv-bolum">Ders muafiyeti</h2>
+    @if (Model.Muafiyet is { } b)
+    {
+        <table class="bsv-tablo">
+            <thead>
+                <tr>
+                    <th scope="col">Başvuru no</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Dönem</th>
+                    <th scope="col">Son güncelleme</th>
+                    <th scope="col"><span class="gorunmez">İşlem</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="sayisal">@b.BasvuruNo</td>
+                    <td><span class="bsv-isaret @(b.Taslak ? "bsv-isaret-taslak" : "bsv-isaret-gonderildi")">@b.Durum</span></td>
+                    <td>@(b.Donem ?? "Gönderimde belirlenir")</td>
+                    <td class="sayisal">@TurkiyeZamani.Yerel(b.GuncellenmeZamani).ToString("dd.MM.yyyy HH:mm")</td>
+                    <td class="bsv-islem">
+                        @if (b.Taslak)
+                        {
+                            <a class="metin-baglanti" asp-action="Duzenle" asp-route-id="@b.Id">Taslağa devam et</a>
+                        }
+                        else
+                        {
+                            <a class="metin-baglanti" asp-action="DilekcePdf" asp-route-id="@b.Id">Dilekçeyi indir (PDF)</a>
+                        }
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="bsv-bos">
+            <p>Muafiyet başvurunuz yok. Eğitiminiz süresince bir kez başvurabilirsiniz.</p>
+            <a class="dugme" asp-action="Yeni">Yeni muafiyet başvurusu</a>
+        </div>
+    }
+
+    <h2 class="bsv-bolum">Yaz okulu</h2>
+    @if (yazOkuluModulu.Etkin)
+    {
+        <p><a class="metin-baglanti" asp-controller="YazOkulu" asp-action="Index">Yaz okulu başvurularım</a></p>
+    }
+    else
+    {
+        <p class="bsv-not">Yaz okulu başvurusu henüz hazırlanıyor.</p>
+    }
+</section>

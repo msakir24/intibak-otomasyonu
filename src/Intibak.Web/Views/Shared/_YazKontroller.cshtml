@@ -1,0 +1,23 @@
+@model YazKontrolGorunumu
+@* Yaz okulu ön kontrolleri (Md. 18): öğrenci ve komisyon ekranlarında ortak. Sonuçlar bilgi içindir; onay veya ret değildir. *@
+@if (Model.Sorunlar.Count > 0)
+{
+    <ul class="yzo-kontroller">
+        @foreach (var k in Model.Sorunlar)
+        {
+            <li class="@(k.Uyusmazlik ? "yzo-uyusmazlik" : null)">
+                <span class="yzo-kontrol-ad">@k.Ad</span>
+                <span class="yzo-kontrol-sonuc">@k.Sonuc</span>
+                <span class="yzo-kontrol-aciklama">@k.Aciklama</span>
+            </li>
+        }
+    </ul>
+}
+@if (Model.UygunOzeti is not null)
+{
+    <p class="yzo-uygun">@Model.UygunOzeti</p>
+}
+@foreach (var not in Model.Notlar)
+{
+    <p class="yzo-kontrol-notu">@not</p>
+}

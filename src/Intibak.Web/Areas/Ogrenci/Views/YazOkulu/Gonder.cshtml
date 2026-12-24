@@ -1,0 +1,99 @@
+@using Intibak.Web.Services.YazOkulu
+@model YazGonderViewModel
+@{
+    ViewData["Title"] = "Yaz okulu başvurusu · Kontrol ve gönder";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">Yaz okulu başvurusu</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        <partial name="_Iletiler" />
+        @if (Model.DonemEngeli is { } donemEngeli)
+        {
+            <p class="bsv-uyari" role="status">@donemEngeli</p>
+        }
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="~/Areas/Ogrenci/Views/Basvurularim/_BasvuruYan.cshtml" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <h2 class="bsv-adim-baslik">3. Kontrol ve gönder</h2>
+
+            @if (Model.DonemEngeli is null && Model.Eksikler.Count > 0)
+            {
+                <div class="bsv-eksikler" role="alert">
+                    <h3 class="bsv-alt-baslik">Göndermeden önce tamamlanması gerekenler</h3>
+                    <ul>
+                        @foreach (var e in Model.Eksikler)
+                        {
+                            <li>@e</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <partial name="_GenelOzet" model="Model.Genel" />
+            <dl class="bsv-ozet yzo-ozet-devam">
+                <div>
+                    <dt>Belgeler</dt>
+                    <dd>
+                        @if (Model.Belgeler.Count == 0) { <text>Yok</text> }
+                        else
+                        {
+                            <ul>@foreach (var b in Model.Belgeler) { <li>@b</li> }</ul>
+                        }
+                    </dd>
+                </div>
+            </dl>
+
+            <h2 class="bsv-bolum">Dersler</h2>
+            @if (Model.Kartlar.Count == 0)
+            {
+                <p class="bsv-not bsv-bos-not">Henüz ders eklemediniz.</p>
+            }
+            @foreach (var k in Model.Kartlar)
+            {
+                <article class="yzo-kart" aria-labelledby="kart-@k.Id">
+                    <div class="yzo-kart-ust"><h3 id="kart-@k.Id">@k.DersKodu @k.DersAdi</h3></div>
+                    <partial name="_YazKart" model="k" />
+                </article>
+            }
+            @if (Model.Kartlar.Count > 0)
+            {
+                <h2 class="bsv-bolum">Başvurunun tamamı</h2>
+                <partial name="_YazKontroller" model="Model.GenelKontroller" />
+            }
+
+            <ul class="bsv-gerekli">
+                <li>@YazOkuluMetinleri.TalepBilgisi</li>
+                <li>@YazOkuluMetinleri.CcBilgisi</li>
+                <li>Ön kontroller bilgi amaçlıdır; onay veya ret değildir ve göndermenizi engellemez.</li>
+            </ul>
+
+            @if (Model.DonemEngeli is null && Model.Eksikler.Count == 0)
+            {
+                <form asp-action="Gonder" asp-route-id="@Model.Yan.Id" method="post" class="bsv-gonder">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <p id="onay-hatasi" class="alan-hata" role="alert">Göndermek için bilgilerin doğruluğunu onaylayın.</p>
+                    }
+                    <label class="bsv-onay">
+                        <input type="checkbox" name="onay" value="true" aria-invalid="@(ViewData.ModelState.IsValid ? null : "true")" aria-describedby="@(ViewData.ModelState.IsValid ? null : "onay-hatasi")" />
+                        <span>Yukarıdaki bilgilerin doğru olduğunu onaylıyorum.</span>
+                    </label>
+                    <p class="bsv-not">Gönderdikten sonra başvurunuz değiştirilemez.</p>
+                    <div class="bsv-alt">
+                        <button type="submit" class="dugme">Başvuruyu gönder</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</section>

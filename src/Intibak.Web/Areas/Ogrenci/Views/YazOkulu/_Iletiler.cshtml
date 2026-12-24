@@ -1,0 +1,8 @@
+@if (TempData["Bildirim"] is string bildirim)
+{
+    <p class="bsv-durum" role="status">@bildirim</p>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <p class="hata-ozeti yzo-hata" role="alert">@hata</p>
+}

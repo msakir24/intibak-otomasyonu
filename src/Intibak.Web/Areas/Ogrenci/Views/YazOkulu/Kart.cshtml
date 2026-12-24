@@ -1,0 +1,195 @@
+@using Intibak.Web.Domain
+@using Intibak.Web.Services.YazOkulu
+@model YazKartViewModel
+@{
+    var yeni = Model.KartId is null;
+    ViewData["Title"] = yeni ? "Yaz okulu başvurusu · Ders ekle" : "Yaz okulu başvurusu · Dersi düzenle";
+    var form = Model.Form;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/basvuru.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/yaz-okulu.css" asp-append-version="true" />
+}
+
+<section class="kap bsv" aria-labelledby="sayfa-baslik">
+    <header class="bsv-ust">
+        <h1 id="sayfa-baslik">@(yeni ? "Ders ekle" : "Dersi düzenle")</h1>
+        <span class="bsv-isaret bsv-isaret-taslak">Taslak</span>
+        <partial name="_Iletiler" />
+    </header>
+
+    <div class="bsv-duzen">
+        <partial name="~/Areas/Ogrenci/Views/Basvurularim/_BasvuruYan.cshtml" model="Model.Yan" />
+
+        <div class="bsv-icerik">
+            <form asp-action="Kart" asp-route-id="@Model.Yan.Id" asp-route-kartId="@Model.KartId" method="post" novalidate>
+                @* Enter tuşu formun ilk gönderme düğmesini çalıştırır; program araması değil kaydetme olsun diye ilk sıradadır. *@
+                <button type="submit" class="gorunmez" tabindex="-1" aria-hidden="true">Kaydet</button>
+                <div asp-validation-summary="ModelOnly" class="hata-ozeti" role="alert"></div>
+
+                <fieldset class="yzo-grup">
+                    <legend>Bölüm dersi</legend>
+                    <div class="bsv-ders-alanlar">
+                        <div class="alan yzo-tam">
+                            <label asp-for="Form.DersId"></label>
+                            <select asp-for="Form.DersId">
+                                <option value="">Müfredattan seçin</option>
+                                @foreach (var grup in Model.Dersler.GroupBy(d => d.Yariyil))
+                                {
+                                    <optgroup label="@(grup.Key is { } y ? $"{y}. yarıyıl" : "Seçmeli dersler")">
+                                        @foreach (var d in grup)
+                                        {
+                                            <option value="@d.Id" selected="@(form.DersId == d.Id)">@d.Kod — @d.Ad</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.DersId" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-yarim">
+                            <label asp-for="Form.DersDurumu"></label>
+                            <select asp-for="Form.DersDurumu">
+                                <option value="">Seçin</option>
+                                @foreach (var d in Enum.GetValues<YazOkuluDersDurumu>())
+                                {
+                                    <option value="@((byte)d)" selected="@(form.DersDurumu == d)">@YazOkuluMetinleri.DersDurumuAdi(d)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.DersDurumu" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-yarim">
+                            <label asp-for="Form.MevcutNot"></label>
+                            <select asp-for="Form.MevcutNot">
+                                <option value="">Yok / bilinmiyor</option>
+                                @foreach (var (deger, ad) in DersKurallari.HarfNotlari)
+                                {
+                                    <option value="@((byte)deger)" selected="@(form.MevcutNot == deger)">@ad</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.MevcutNot" class="alan-hata"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="yzo-grup">
+                    <legend>Karşı üniversite ve program</legend>
+                    <div class="yzo-arama">
+                        <div class="alan">
+                            <label asp-for="Form.Arama"></label>
+                            <input asp-for="Form.Arama" type="search" autocomplete="off" />
+                            <span asp-validation-for="Form.Arama" class="alan-hata"></span>
+                        </div>
+                        <button type="submit" name="ara" value="true" class="yzo-ikincil-dugme">Programı ara</button>
+                    </div>
+                    @if (Model.AramaIletisi is not null)
+                    {
+                        <p class="bsv-not" role="status">@Model.AramaIletisi</p>
+                    }
+
+                    <div class="bsv-secenekler yzo-programlar">
+                        @foreach (var p in Model.Programlar)
+                        {
+                            <label class="bsv-secenek">
+                                <input type="radio" name="Form.ProgramId" value="@p.Id" checked="@(form.ProgramId == p.Id)" />
+                                <span>@p.Universite · @p.Program <small>@p.Ayrinti</small></span>
+                            </label>
+                        }
+                        <label class="bsv-secenek">
+                            <input type="radio" name="Form.ProgramId" value="" checked="@(form.ProgramId is null)" />
+                            <span>Program listede yok, elle yazacağım <small>“Öğrenci beyanı” olarak işaretlenir; taban puanı karşılaştırılamaz.</small></span>
+                        </label>
+                    </div>
+
+                    <div class="bsv-alanlar">
+                        <div class="alan">
+                            <label asp-for="Form.KarsiUniversite"></label>
+                            <input asp-for="Form.KarsiUniversite" autocomplete="off" />
+                            <span asp-validation-for="Form.KarsiUniversite" class="alan-hata"></span>
+                        </div>
+                        <div class="alan">
+                            <label asp-for="Form.KarsiProgram"></label>
+                            <input asp-for="Form.KarsiProgram" autocomplete="off" />
+                            <span asp-validation-for="Form.KarsiProgram" class="alan-hata"></span>
+                        </div>
+                    </div>
+                    <p class="bsv-not">Bu iki alan yalnızca program elle yazılıyorsa kullanılır.</p>
+                </fieldset>
+
+                <fieldset class="yzo-grup">
+                    <legend>Karşı ders</legend>
+                    <div class="bsv-ders-alanlar">
+                        <div class="alan">
+                            <label asp-for="Form.KarsiDersKodu"></label>
+                            <input asp-for="Form.KarsiDersKodu" autocomplete="off" />
+                            <span asp-validation-for="Form.KarsiDersKodu" class="alan-hata"></span>
+                        </div>
+                        <div class="alan bsv-ders-ad">
+                            <label asp-for="Form.KarsiDersAdi"></label>
+                            <input asp-for="Form.KarsiDersAdi" autocomplete="off" />
+                            <span asp-validation-for="Form.KarsiDersAdi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-ucte">
+                            <label asp-for="Form.YerelKredi"></label>
+                            <input asp-for="Form.YerelKredi" inputmode="decimal" class="sayisal" />
+                            <span asp-validation-for="Form.YerelKredi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-ucte">
+                            <label asp-for="Form.KarsiAkts"></label>
+                            <input asp-for="Form.KarsiAkts" inputmode="decimal" class="sayisal" placeholder="Bilinmiyorsa boş" />
+                            <span asp-validation-for="Form.KarsiAkts" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-ucte">
+                            <label asp-for="Form.KarsiOgretimDiliId"></label>
+                            <select asp-for="Form.KarsiOgretimDiliId">
+                                <option value="">Seçin</option>
+                                @foreach (var (dilId, ad) in Model.Diller)
+                                {
+                                    <option value="@dilId" selected="@(form.KarsiOgretimDiliId == dilId)">@ad</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.KarsiOgretimDiliId" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-yarim">
+                            <label asp-for="Form.YazOkuluBaslangic"></label>
+                            <input asp-for="Form.YazOkuluBaslangic" type="date" asp-format="{0:yyyy-MM-dd}" class="sayisal" />
+                            <span asp-validation-for="Form.YazOkuluBaslangic" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-yarim">
+                            <label asp-for="Form.YazOkuluBitis"></label>
+                            <input asp-for="Form.YazOkuluBitis" type="date" asp-format="{0:yyyy-MM-dd}" class="sayisal" />
+                            <span asp-validation-for="Form.YazOkuluBitis" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-tam">
+                            <label asp-for="Form.TakvimBaglantisi"></label>
+                            <input asp-for="Form.TakvimBaglantisi" type="url" autocomplete="off" placeholder="https://" />
+                            <span asp-validation-for="Form.TakvimBaglantisi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-tam">
+                            <label asp-for="Form.IcerikBaglantisi"></label>
+                            <input asp-for="Form.IcerikBaglantisi" type="url" autocomplete="off" placeholder="https://" />
+                            <span asp-validation-for="Form.IcerikBaglantisi" class="alan-hata"></span>
+                        </div>
+                        <div class="alan yzo-tam">
+                            <label asp-for="Form.IcerikBelgeId"></label>
+                            <select asp-for="Form.IcerikBelgeId">
+                                <option value="">@(Model.IcerikBelgeleri.Count == 0 ? "Yüklenmiş ders içeriği yok" : "Seçilmedi")</option>
+                                @foreach (var (belgeId, ad) in Model.IcerikBelgeleri)
+                                {
+                                    <option value="@belgeId" selected="@(form.IcerikBelgeId == belgeId)">@ad</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Form.IcerikBelgeId" class="alan-hata"></span>
+                        </div>
+                    </div>
+                    <p class="bsv-not">İçerik belgesi 2. adımdaki “Ders içerikleri” bölümünden yüklenir. Bağlantı ve belge isteğe bağlıdır; komisyon içerik eşdeğerliğini bunlardan değerlendirir.</p>
+                </fieldset>
+
+                <div class="bsv-alt">
+                    <button type="submit" class="dugme">@(yeni ? "Dersi ekle" : "Değişiklikleri kaydet")</button>
+                    <a class="metin-baglanti" asp-action="Dersler" asp-route-id="@Model.Yan.Id">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>e0fc7276-0392-4b67-b762-d83498082d6b</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <!-- Kurum içinde çalışan anlam benzerliği modeli (AŞ9); model dosyaları depoda değildir (YapayZeka:ModelKlasoru). -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <!--
+      Güvenlik sabitlemesi: Microsoft.Data.SqlClient 6.1.7 (EF Core SqlServer üzerinden) Pkcs >= 9.0.11 ister ve
+      NuGet açıklı 9.0.11'i seçer (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7; 9.0.21 / 10.0.13'te düzeltildi).
+      Doğrudan başvuru yamalı sürümü zorlar. SqlClient daha yeni bir Pkcs isteyince bu satır kaldırılabilir.
+    -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Services/Ciktilar/Sablonlar/ResmiDilekceLogosu.png" LogicalName="Intibak.ResmiDilekceLogosu.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+@model Intibak.Web.Areas.Bolum.Controllers.KuralAyarlariGorunumu
+@{
+    ViewData["Title"] = "Kural ayarları";
+}
+<section class="kap pnl">
+    <h1>Kural ayarları</h1>
+    <p>Geçerli kural değerleri. Değişiklik yetkisi ve geçmiş kararların korunma yöntemi kesinleşene kadar bu ekran salt okunurdur.</p>
+    <h2>Muafiyet</h2>
+    <dl><dt>AKTS toleransı</dt><dd>@Model.AktsToleransi</dd></dl>
+    <h2>Yaz okulu</h2>
+    <dl>
+        <dt>Dönemlik ders / kredi / AKTS sınırı</dt><dd>@Model.YazOkulu.DonemlikSinir.Ders / @Model.YazOkulu.DonemlikSinir.Kredi / @Model.YazOkulu.DonemlikSinir.Akts</dd>
+        <dt>Mezuniyet ders / kredi / AKTS sınırı</dt><dd>@Model.YazOkulu.MezuniyetSiniri.Ders / @Model.YazOkulu.MezuniyetSiniri.Kredi / @Model.YazOkulu.MezuniyetSiniri.Akts</dd>
+        <dt>Birikimli kredi / AKTS sınırı</dt><dd>@Model.YazOkulu.BirikimliKredi / @Model.YazOkulu.BirikimliAkts</dd>
+    </dl>
+</section>

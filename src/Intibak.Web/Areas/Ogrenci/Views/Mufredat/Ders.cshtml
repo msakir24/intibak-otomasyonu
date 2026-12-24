@@ -1,0 +1,51 @@
+@using Intibak.Web.Domain
+@model MufredatDersViewModel
+@{
+    ViewData["Title"] = $"{Model.Ders.Kod} {Model.Ders.Ad}";
+    var d = Model.Ders;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/mufredat.css" asp-append-version="true" />
+}
+
+<section class="kap mfr mfr-ders" aria-labelledby="sayfa-baslik">
+    <header class="mfr-ust">
+        <div class="mfr-baslik">
+            <p class="mfr-program sayisal">@d.Kod</p>
+            <h1 id="sayfa-baslik">@d.Ad</h1>
+        </div>
+        <a class="ikincil-baglanti" asp-action="Index" asp-fragment="yariyil-@Model.Yariyil">Müfredata dön</a>
+    </header>
+
+    <div class="mfr-ders-duzen">
+        <dl class="mfr-bilgi">
+            <div><dt>Yarıyıl</dt><dd class="sayisal">@(Model.Yariyil is { } y ? $"{y}. yarıyıl" : "—")</dd></div>
+            <div><dt>Tür</dt><dd>@d.TurAdi@(Model.HavuzAdi is { } h ? $" · {h}" : "")</dd></div>
+            <div><dt>Teorik / uygulama saati</dt><dd class="sayisal">@d.TeorikSaat / @d.UygulamaSaat</dd></div>
+            <div><dt>Yerel kredi</dt><dd class="sayisal">@d.Kredi.ToString("0.##")</dd></div>
+            <div><dt>AKTS</dt><dd class="sayisal">@d.Akts.ToString("0.##")</dd></div>
+            <div><dt>Öğretim dili</dt><dd>@d.OgretimDili</dd></div>
+        </dl>
+
+        <div class="mfr-icerik">
+            <h2>Ders içeriği</h2>
+            @if (Model.Icerik is not null)
+            {
+                @if (d.IcerikDurumu == IcerikDurumu.Eksik)
+                {
+                    <p class="mfr-uyari" role="note">Bu dersin içeriği kaynakta eksik; görünen kısım kaynaktaki kadardır.</p>
+                }
+                <div class="mfr-icerik-metni">@Model.Icerik</div>
+                @if (Model.IcerikKaynagi is { } kaynak)
+                {
+                    <p class="mfr-not">Kaynak: @kaynak@(Model.IcerikAlinmaZamani is { } z ? $" ({TurkiyeZamani.Yerel(z):dd.MM.yyyy})" : "")</p>
+                }
+            }
+            else
+            {
+                <p class="mfr-not">@(d.IcerikDurumu == IcerikDurumu.Yok ? "Bu dersin içeriği kaynakta bulunmuyor." : "Bu dersin içeriği henüz eklenmedi.")</p>
+            }
+        </div>
+    </div>
+</section>

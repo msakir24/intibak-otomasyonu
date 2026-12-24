@@ -1,0 +1,651 @@
+/*
+  Öğrenci ana sayfası. Kurallar: proje notları §4–5.
+  Uygulama ekranı: üstte tam genişlikte başvuru paneli (sayfadaki tek çerçeveli alan; adımlar yatay sütunlar), altında
+  iletiler, duyurular ve diğer işlemler yan yana. Bölüm etiketi, açıklama paragrafı ve dekoratif öğe yok.
+*/
+
+.ana-duzen {
+    position: relative; /* filigranın durağan hâli için; z-index verilmez, filigran içeriğin arkasında kalır */
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-6);
+    align-items: start;
+    padding-top: var(--b-7);
+}
+
+/*
+  Filigran: kartal-filigran.png (= Görseller/logo1.png, değiştirilmeden). Dosya saydam zeminde beyaz mühür ile
+  beyaz dolgulu, siyah konturlu kartaldır; yalnızca kartalın çizgileri görünsün diye karışım modu kullanılır.
+  Açık tema: çarpma (multiply) → beyaz kısımlar zemini değiştirmez, siyah çizgiler soluk gri iz bırakır.
+  Koyu tema: renkler ters çevrilir, ekran (screen) karışımı → çizgiler soluk açık iz, mühür ve dolgu görünmez.
+  Tıklama/odak almaz; içeriğin arkasında, sayfanın zemin katmanındadır (z-index -1, kök yığın bağlamı).
+
+  Yerleşim: ana düzenin (panel + alt alanlar) kutusunu kaplar; resim bu kutuya sığacak biçimde ortalanır (contain).
+  Hareket (holo.js çalışırken, kökte .filigran-canli):
+  - Geniş ekranda yavaş süzülür: --filigran-kayma ile sayfada kaydırmanın 0,6 katı kadar aşağı ilerler; ekrana
+    sabit değildir, içerikten daha yavaş yukarı kayar ve panelin, adımların, alt alanların arkasından sırayla geçer.
+  - Hologram bölümü ekranın altından girip ekranın %30'una çıkarken --filigran 1→0 yumuşakça iner; yukarı
+    kaydırınca aynı yoldan geri gelir. Sayfa yüksekliği değişmez (dönüşüm akışı etkilemez).
+  - Dar ekranda (≤1040 px) da aynı süzülme vardır; kartal içeriğin başındaki ilk ekranlık kutuda durur (aşağıda).
+  Betik çalışmazsa (azaltılmış hareket dahil) kartal içerikle birlikte durur, sönmez.
+
+  Başvuru paneli ve işlemler alanının yüzeyleri yarı saydamdır (aşağıda): kartal bu alanların arkasından da
+  hissedilir, metinlerin zemini yine de sakin kalır.
+*/
+.ana-duzen::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: min(1180px, 92vw);
+    transform: translateX(-50%);
+    background: url("../../img/kartal-filigran.png") center / contain no-repeat;
+    mix-blend-mode: multiply;
+    opacity: var(--filigran-opaklik);
+    pointer-events: none;
+    --filigran-opaklik: 0.12;
+}
+
+.filigran-canli .ana-duzen::before {
+    transform: translate(-50%, var(--filigran-kayma, 0px));
+    opacity: calc(var(--filigran-opaklik) * var(--filigran, 1));
+}
+
+:root[data-theme="dark"] .ana-duzen::before {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    --filigran-opaklik: 0.11;
+}
+
+/* Sayfa holografik sahneyle biter: ortak alt bilgi bu sayfada gösterilmez, yerine sahnenin alt kenarındaki satır. */
+.sayfa:has(.holo) + .alt-bilgi {
+    display: none;
+}
+
+/* ---------- Başvuru paneli: tam genişlik, yatay düzen ---------- */
+
+/*
+  Başvuru paneli: sayfanın görsel odağı. Çerçevesi lacivert tonludur; yüzeyi yarı saydamdır, kartal filigranı
+  arkasından hissedilir (açık temada yüzey ile zemin aynı beyaz olduğundan görünüm değişmez).
+  Renk tonları yalnızca belirteçlerden türetilir (color-mix); yeni renk kodu yok.
+*/
+.basvuru-paneli {
+    --panel-ton: var(--lacivert); /* üst satırın durum tonu; taslakta sarı */
+    grid-column: 1 / -1;
+    border: var(--cizgi) solid color-mix(in srgb, var(--lacivert) 35%, var(--ayrac));
+    border-radius: var(--kose);
+    background: color-mix(in srgb, var(--yuzey) 55%, transparent);
+}
+
+.basvuru-paneli:has(.durum-taslak) {
+    --panel-ton: var(--sari);
+}
+
+/*
+  Üst satır (Z düzeninin üst çizgisi): solda başlık, durum ve not; sağda başvuru bilgileri / gerekli belgeler ve
+  birincil düğme. Zemini durumun tonudur (taslak: sarı, diğerleri: lacivert); adımlardan ayrışır.
+*/
+.panel-ust {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--b-5) var(--b-7);
+    padding: var(--b-6);
+    border-bottom: var(--cizgi) solid color-mix(in srgb, var(--lacivert) 25%, var(--ayrac));
+    background: color-mix(in srgb, var(--panel-ton) 9%, transparent);
+}
+
+:root[data-theme="dark"] .panel-ust {
+    background: color-mix(in srgb, var(--panel-ton) 11%, transparent);
+}
+
+/* Koyu temada sarı, antrasitle karışınca kahverengiye kayar; tonu daha az */
+:root[data-theme="dark"] .basvuru-paneli:has(.durum-taslak) .panel-ust {
+    background: color-mix(in srgb, var(--sari) 6%, transparent);
+}
+
+:root[data-theme="dark"] .adim-serit .simdiki {
+    background: color-mix(in srgb, var(--sari) 7%, transparent);
+}
+
+.panel-kimlik {
+    display: flex;
+    flex-direction: column;
+    gap: var(--b-3);
+    max-width: 75ch;
+}
+
+.panel-baslik {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--b-2) var(--b-4);
+}
+
+/* Sayfanın ana başlığı: serif, büyük ve koyu lacivert; panelin odak noktası */
+.panel-baslik h1 {
+    font-size: var(--yazi-xl);
+    line-height: 1.2;
+    color: var(--lacivert-koyu);
+}
+
+/* Sağ sütun: bilgiler üstte, düğme altta; ikisi de sağa hizalı */
+.panel-eylem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--b-5);
+}
+
+/* Durum göstergesi: küçük, düz renkli; kapsül değil (köşe 3 px) */
+.durum-etiketi {
+    padding: 2px var(--b-2);
+    border-radius: var(--kose);
+    background: var(--zemin-2);
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.durum-taslak {
+    background: var(--sari);
+    color: #17202B; /* sarı üzerinde her iki temada koyu metin */
+}
+
+.durum-gonderildi {
+    background: var(--lacivert);
+    color: var(--lacivert-uzerinde);
+}
+
+.basvuru-bilgi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--b-2) var(--b-7);
+    margin: 0;
+}
+
+.basvuru-bilgi dt {
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+.basvuru-bilgi dd {
+    margin: 0;
+    font-size: var(--yazi-ml);
+    font-weight: 600;
+    color: var(--lacivert-koyu);
+}
+
+/* Adımlar: dört eşit sütun; her sütunun üstünde ince durum şeridi, sütunlar arasında 1 px ayraç */
+.adim-serit {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.adim-serit li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--b-1);
+    padding: var(--b-7) var(--b-6);
+}
+
+.adim-serit li + li {
+    border-left: var(--cizgi) solid var(--ayrac);
+}
+
+.adim-serit li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--ayrac);
+}
+
+.adim-serit .tamamlandi::before {
+    background: var(--lacivert);
+}
+
+.adim-serit .simdiki::before {
+    background: var(--sari);
+}
+
+.adim-serit .bilgi::before {
+    content: none;
+}
+
+/* Sütun zemini durumu taşır: şu anki adım sarı tonda, tamamlananlar çok hafif lacivert tonda (yarı saydam). */
+.adim-serit .simdiki {
+    background: color-mix(in srgb, var(--sari) 13%, transparent);
+}
+
+.adim-serit .tamamlandi {
+    background: color-mix(in srgb, var(--lacivert) 4%, transparent);
+}
+
+/* Durum ve açıklama, numaranın sağındaki başlık metniyle aynı hizada başlar (24 px numara + 8 px aralık). */
+.adim-durum,
+.adim-aciklama {
+    padding-left: calc(24px + var(--b-2));
+}
+
+.adim-durum {
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--metin-2);
+}
+
+.adim-serit .tamamlandi .adim-durum {
+    color: var(--lacivert);
+}
+
+.adim-serit .simdiki .adim-durum {
+    color: var(--metin);
+}
+
+/*
+  Adım numarası: sırayı gösterir, adımlar soldan sağa izlenir. Durum rengini şeritle aynı dilde tekrarlar:
+  tamamlandı lacivert dolu, şu anki sarı dolu, bekleyen ve durumsuz çerçeveli. Kare (köşe 3 px), kapsül değil.
+*/
+.adim-serit {
+    counter-reset: adim;
+}
+
+.adim-serit li {
+    counter-increment: adim;
+}
+
+.adim-ad {
+    display: flex;
+    align-items: center;
+    gap: var(--b-2);
+    font-weight: 600;
+}
+
+.adim-ad::before {
+    content: counter(adim);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: var(--cizgi) solid var(--ayrac);
+    border-radius: var(--kose);
+    color: var(--metin-2);
+    font-size: var(--yazi-s);
+    font-variant-numeric: tabular-nums;
+}
+
+.adim-serit .tamamlandi .adim-ad::before {
+    border-color: var(--lacivert);
+    background: var(--lacivert);
+    color: var(--lacivert-uzerinde);
+}
+
+.adim-serit .simdiki .adim-ad::before {
+    border-color: var(--sari);
+    background: var(--sari);
+    color: #17202B; /* sarı üzerinde her iki temada koyu metin (durum-taslak ile aynı) */
+}
+
+.adim-aciklama {
+    font-size: var(--yazi-s);
+    line-height: 1.5;
+    color: var(--metin-2);
+}
+
+/* Notun ilk cümlesi durumu söyler; kalanı ayrıntıdır */
+.panel-not {
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+.panel-not-ana {
+    display: block;
+    margin-bottom: var(--b-1);
+    font-size: var(--yazi-m);
+    font-weight: 600;
+    color: var(--metin);
+}
+
+.panel-not-ana:only-child {
+    margin-bottom: 0;
+}
+
+/* Gerekli belgeler (başvurusu olmayan öğrencide sağ sütunda): düğmenin üstünde, sola hizalı kısa liste */
+.panel-belgeler {
+    align-self: stretch;
+}
+
+.panel-belgeler-baslik {
+    margin-bottom: var(--b-1);
+    font-weight: 600;
+}
+
+.panel-belgeler ul {
+    margin: 0;
+    padding-left: 1.1em;
+    list-style: square;
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+.panel-belgeler li::marker {
+    color: var(--metin-2);
+}
+
+/* ---------- Alt satır: iletiler, duyurular, diğer işlemler yan yana ---------- */
+
+.alt-satir {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--b-6);
+    align-items: start;
+    /* Ekran yüksekliğiyle büyür; ilk ekranda alt alanların başlangıcı da görünsün diye ölçülü tutulur. */
+    margin-top: clamp(var(--b-7), 6svh, var(--b-9));
+}
+
+/* Taslak: iletiler 4, duyurular 5, işlemler 3 */
+.uclu .iletiler-blok { grid-column: 1 / span 4; }
+.uclu .duyurular-blok { grid-column: 5 / span 5; }
+.uclu .islemler-blok { grid-column: 10 / span 3; }
+
+/* Diğer durumlar: duyurular 8 (iki sütunlu liste), işlemler 4 (Z düzeninin sağ alt ucu) */
+.ikili .duyurular-blok { grid-column: 1 / span 8; }
+.ikili .islemler-blok { grid-column: 9 / span 4; }
+
+/* Bütün alt alanlar aynı üst boşlukla başlar; başlıklar, yüzeyli işlemler alanının başlığıyla aynı hizada kalır. */
+.alt-blok {
+    padding-top: var(--b-5);
+}
+
+.ikili .duyuru-liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--b-6);
+}
+
+.alt-baslik {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--b-1) var(--b-3);
+    padding-bottom: var(--b-2);
+    /* Bölüm başlıkları koyu lacivert, altında 2 px lacivert çizgi: alt alanların hiyerarşisini kurar */
+    border-bottom: 2px solid var(--lacivert);
+    color: var(--lacivert-koyu);
+    font-family: var(--font-govde);
+    font-size: var(--yazi-ml);
+    font-weight: 600;
+}
+
+.okunmamis-sayi {
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--lacivert);
+}
+
+.alt-baslik .ornek-not {
+    margin: 0;
+    font-weight: 400;
+}
+
+.alt-liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* İçerik listeleri (iletiler, duyurular) satır aralığıyla ayrılır; ara çizgi yalnızca işlem satırlarında var. */
+.alt-liste li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--b-4) 0;
+}
+
+.ileti-ozet-ust {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--b-3);
+    font-size: var(--yazi-s);
+    color: var(--metin-2);
+}
+
+/* Okunmamış işareti iletiler panelindekiyle aynı: sarı kare */
+.ileti-ozet-ust span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--b-2);
+    vertical-align: 0.1em;
+    background: var(--sari);
+}
+
+.ileti-ozet-konu {
+    font-size: var(--yazi-ms);
+    font-weight: 600;
+}
+
+.ileti-ozet-metin {
+    font-size: var(--yazi-s);
+    line-height: 1.5;
+    color: var(--metin-2);
+}
+
+.alt-eylem {
+    margin-top: var(--b-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--yazi-ms);
+    cursor: pointer;
+}
+
+/*
+  Diğer işlemler: içerik listelerinden lacivert tonlu, yarı saydam bir yüzeyle ayrılır (kartal arkasından
+  hissedilir); çerçeve ve gölge yok. Her işlem satırın tamamını kaplayan tıklanabilir satırdır.
+*/
+.islemler-blok {
+    padding: var(--b-5) var(--b-5) var(--b-2);
+    border-radius: var(--kose);
+    background: color-mix(in srgb, var(--lacivert) 7%, transparent);
+}
+
+.islem-liste li {
+    padding: 0;
+    border-bottom: var(--cizgi) solid color-mix(in srgb, var(--lacivert) 20%, var(--ayrac));
+}
+
+.islem-liste li:last-child {
+    border-bottom: 0;
+}
+
+.islem-liste a {
+    display: block;
+    padding: var(--b-4) var(--b-2);
+    margin-inline: calc(-1 * var(--b-2));
+    font-size: var(--yazi-ms);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.islem-liste a:hover {
+    background: color-mix(in srgb, var(--lacivert) 9%, transparent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.duyuru-bos {
+    padding: var(--b-4) 0;
+    font-size: var(--yazi-ms);
+    color: var(--metin-2);
+}
+
+/* Duyurular: tarih solda ayrı sütunda, başlık ve metin sağda hizalı */
+.duyuru-liste li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    column-gap: var(--b-4);
+    row-gap: 2px;
+    align-items: baseline;
+}
+
+/* Tarih lacivert: listeyi tarih sütunundan taramayı kolaylaştırır, metinden ayrışır */
+.duyuru-tarih {
+    grid-row: span 2;
+    font-size: var(--yazi-s);
+    font-weight: 600;
+    color: var(--lacivert);
+}
+
+.duyuru-ad {
+    font-size: var(--yazi-ms);
+    font-weight: 600;
+}
+
+.duyuru-metin {
+    font-size: var(--yazi-s);
+    line-height: 1.5;
+    color: var(--metin-2);
+}
+
+/* ---------- Dar ekranlar ---------- */
+
+@media (max-width: 1040px) {
+    /* Tek sütun: 12 sütunun 11 aralığı (11 × 32 px) dar ekranda tek başına ekran genişliğini aşar. */
+    .ana-duzen {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /*
+      Filigran: tek sütunda içerik birkaç ekran uzundur; kartal içeriğin başında, ilk ekranı kaplayan kutuda durur ve
+      geniş ekrandaki gibi kaydırdıkça yavaşça yukarı çıkar (--filigran-kayma), yukarı kaydırınca geri iner. Hologram
+      yaklaşınca yine --filigran ile söner. Diğer öğrenci sayfaları ve bölüm paneliyle aynı davranış.
+    */
+    .ana-duzen::before {
+        bottom: auto;
+        height: min(100%, 100svh - var(--ust-yukseklik));
+    }
+
+    /* Üst satır alt alta: önce başlık, durum ve not; sonra bilgiler ve düğme, sola hizalı */
+    .panel-ust {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel-eylem {
+        align-items: flex-start;
+    }
+
+    /* Adımlar iki sütun */
+    .adim-serit {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adim-serit li + li {
+        border-left: 0;
+    }
+
+    .adim-serit li:nth-child(even) {
+        border-left: var(--cizgi) solid var(--ayrac);
+    }
+
+    .adim-serit li:nth-child(n + 3) {
+        border-top: var(--cizgi) solid var(--ayrac);
+    }
+
+    /* Alt satır: alanlar alt alta; duyurular tam genişlik */
+    .alt-satir {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--b-7);
+    }
+
+    .uclu .iletiler-blok,
+    .uclu .duyurular-blok,
+    .uclu .islemler-blok,
+    .ikili .duyurular-blok,
+    .ikili .islemler-blok {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .ana-duzen {
+        padding-top: var(--b-5);
+    }
+
+    /* Telefonda tek sütunda kartal metnin tam arkasına düşer; biraz daha soluk. */
+    .ana-duzen::before {
+        --filigran-opaklik: 0.09;
+    }
+
+    :root[data-theme="dark"] .ana-duzen::before {
+        --filigran-opaklik: 0.1;
+    }
+
+    .panel-baslik h1 {
+        font-size: var(--yazi-l);
+    }
+
+    .panel-ust {
+        padding: var(--b-5) var(--b-4);
+    }
+
+    .basvuru-bilgi {
+        column-gap: var(--b-5);
+    }
+
+    /* Adımlar alt alta; şerit sola geçer */
+    .adim-serit {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .adim-serit li {
+        padding: var(--b-4) var(--b-4) var(--b-4) var(--b-5);
+    }
+
+    .adim-serit li:nth-child(even) {
+        border-left: 0;
+    }
+
+    .adim-serit li + li {
+        border-top: var(--cizgi) solid var(--ayrac);
+    }
+
+    .adim-serit li::before {
+        right: auto;
+        bottom: 0;
+        width: 3px;
+        height: auto;
+    }
+
+    .ikili .duyuru-liste {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Telefonda tarih sütunu metni daraltır; tarih başlığın üstüne geçer. */
+    .duyuru-liste li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .duyuru-tarih {
+        grid-row: auto;
+    }
+
+    .alt-satir {
+        margin-top: var(--b-7);
+    }
+}

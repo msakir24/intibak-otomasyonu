@@ -1,0 +1,61 @@
+@model DersFormu
+@*
+  Ders formunun alanları; ekleme (Belgeler) ve düzenleme (DersDuzenle) formlarında ortak. <partial for="..."> ile
+  çağrılır, böylece alan adları formun önekiyle (DersFormu. / Form.) üretilir. İçerik belgesi seçenekleri ViewData'dan gelir.
+*@
+@{
+    var icerikBelgeleri = ViewData["IcerikBelgeleri"] as IReadOnlyList<(int Id, string Ad)> ?? [];
+}
+<div class="bsv-ders-alanlar">
+    <div class="alan">
+        <label asp-for="Kod"></label>
+        <input asp-for="Kod" autocomplete="off" />
+        <span asp-validation-for="Kod" class="alan-hata"></span>
+    </div>
+    <div class="alan bsv-ders-ad">
+        <label asp-for="Ad"></label>
+        <input asp-for="Ad" autocomplete="off" />
+        <span asp-validation-for="Ad" class="alan-hata"></span>
+    </div>
+    <div class="alan">
+        <label asp-for="Kredi"></label>
+        <input asp-for="Kredi" inputmode="decimal" class="sayisal" />
+        <span asp-validation-for="Kredi" class="alan-hata"></span>
+    </div>
+    <div class="alan">
+        <label asp-for="Akts"></label>
+        <input asp-for="Akts" inputmode="decimal" class="sayisal" placeholder="Yazmıyorsa boş" />
+        <span asp-validation-for="Akts" class="alan-hata"></span>
+    </div>
+    <div class="alan">
+        <label asp-for="HaftalikSaat"></label>
+        <input asp-for="HaftalikSaat" inputmode="numeric" class="sayisal" placeholder="AKTS yoksa" />
+        <span asp-validation-for="HaftalikSaat" class="alan-hata"></span>
+    </div>
+    <div class="alan">
+        <label asp-for="HarfNotu"></label>
+        <select asp-for="HarfNotu">
+            <option value="">Seçin</option>
+            @foreach (var (deger, ad) in DersKurallari.HarfNotlari)
+            {
+                <option value="@((byte)deger)" selected="@(Model.HarfNotu == deger)">@ad</option>
+            }
+        </select>
+        <span asp-validation-for="HarfNotu" class="alan-hata"></span>
+    </div>
+    <div class="alan bsv-ders-belge">
+        <label asp-for="IcerikBelgeId"></label>
+        <select asp-for="IcerikBelgeId">
+            <option value="">@(icerikBelgeleri.Count == 0 ? "Önce ders içeriği belgesi yükleyin" : "Seçin")</option>
+            @foreach (var (belgeId, ad) in icerikBelgeleri)
+            {
+                <option value="@belgeId" selected="@(Model.IcerikBelgeId == belgeId)">@ad</option>
+            }
+        </select>
+        <span asp-validation-for="IcerikBelgeId" class="alan-hata"></span>
+    </div>
+    <label class="bsv-onay bsv-ders-dil">
+        <input asp-for="YabanciDil" />
+        <span>Bu ders yabancı dilde alındı (onaylı Türkçe içerik gerekir)</span>
+    </label>
+</div>

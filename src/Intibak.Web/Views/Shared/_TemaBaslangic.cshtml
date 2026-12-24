@@ -1,0 +1,11 @@
+@* Sayfa çizilmeden önce kayıtlı temayı uygular; böylece koyu temada açık zemin yanıp sönmez. *@
+<script nonce="@Context.Items[Intibak.Web.Services.GuvenlikBasliklari.NonceAnahtari]">
+    (function () {
+        var tema = null;
+        try { tema = localStorage.getItem("intibak-tema"); } catch (e) { }
+        if (tema !== "light" && tema !== "dark") {
+            tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", tema);
+    })();
+</script>
